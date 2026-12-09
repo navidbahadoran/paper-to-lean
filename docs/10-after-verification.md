@@ -21,7 +21,7 @@ To prove something extra about a sealed theorem without touching it:
 Add-on to Theorem <n> (not a new milestone): prove in Lean that <claim>. Route: <sketch>. State it as a separate corollary <name>; do not change the sealed <thm>. Freeze it with a statement audit, seal it with kernel replay and a seal audit. Log any paper patch. If the route fails, record why in decisions.md and stop the add-on. Then continue with <current campaign>.
 ```
 
-Example from a real run: "all limits of the alternating algorithm, from every initialization, have the same product". It was proved in about 40 minutes from the strong-convexity step already formalized, and the paper's remark was updated to claim uniqueness.
+Example: a remark that says "the iterative algorithm converges to the same limit from every starting point". If the convergence proof is already formalized, an add-on like this often takes under an hour, and the remark can then claim it as verified.
 
 ## 10.3 Claims outside the theorems
 

@@ -9,7 +9,7 @@ The most important protection against a "verified" result that verifies the wron
 An anchor is one Lean file in the quarantined library `PaperXAnchor` with:
 
 - the theorem's **statement**, exactly as the paper means it;
-- a docstring citing the source (`l.801–824 [thm:recovery]`) and the state (`DRAFT_SORRY` or `PROVED`);
+- a docstring citing the source (`l.801–824 [thm:main1]`) and the state (`DRAFT_SORRY` or `PROVED`);
 - a proof body that is `sorry` until sealing, then a one-line call to the provider.
 
 Template: [`templates/anchor_TEMPLATE.lean`](../templates/anchor_TEMPLATE.lean).
@@ -22,11 +22,11 @@ One entry per anchor (template: [`templates/anchors.toml`](../templates/anchors.
 
 ```toml
 [[anchor]]
-export = "PaperX.thm_recovery"
-source_label = "thm:recovery"
+export = "PaperX.thm_main1"
+source_label = "thm:main1"
 source_lines = "801-824"
-path = "PaperXAnchor/Recovery.lean"
-sha256_normalized = "…"          # python -I scripts/check_anchors.py --hash PaperXAnchor/Recovery.lean
+path = "PaperXAnchor/Main1.lean"
+sha256_normalized = "…"          # python -I scripts/check_anchors.py --hash PaperXAnchor/Main1.lean
 state = "DRAFT_SORRY"            # → "PROVED" at sealing; "SUPERSEDED" if replaced by a _v2
 statement_audit = "PASS 2026-12-07 (fresh auditor)"
 seal_audit = ""

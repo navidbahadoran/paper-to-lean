@@ -45,14 +45,14 @@ Step 2 is the bulk of the work: tens of thousands of lines of Lean. An AI agent 
 
 Rename `Prob` to whatever fits your field (`Analysis`, `PDE`, `Graph`, …). The point is that the general layer is reusable and could later be upstreamed to Mathlib.
 
-## What to expect (from one real run)
+## What to expect
 
 | Item | Order of magnitude |
 |---|---|
-| Paper | about 6,500 lines of LaTeX, 5 main theorems, about 40 lemmas, 244 graph nodes |
-| Lean produced | about 80,000 lines in about 430 files (general layer about 10,000; model about 900; proofs about 69,000; anchors about 800) |
+| Paper | a research paper with a handful of main theorems and a few dozen lemmas gives a dependency graph of a few hundred nodes |
+| Lean produced | tens of thousands of lines; most of it is proofs, a minority is the reusable general layer, the frozen statements are a few hundred lines |
 | Time per main theorem | about 3–12 hours of agent time, plus waits for usage-limit resets |
-| Patches found | 14 in the first three theorems: 1 THEOREM, 2 MAJOR, 11 MINOR. Examples: a circularly defined constant in an assumption, a missing step from sample to population Gram matrices, a monotone-class argument that does not work at a fixed realization, a union bound over a growing number of folds |
+| Patches found | expect some in any long paper, mostly MINOR (a missing step or citation), occasionally MAJOR or THEOREM (a gap that changes a condition). Typical kinds: a constant defined circularly through the assumption that uses it, a step from sample to population quantities that is asserted but not shown, an argument that works on average but is used pointwise, a union bound over a set that grows with the sample |
 | Human time | setup (half a day), plus 15–60 minutes per milestone |
 
 The agent will often prove **more** than the paper states (for example "for every minimizer" where the paper says "the estimator"). Those become candidate upgrades to the paper: see [10-after-verification.md](10-after-verification.md).

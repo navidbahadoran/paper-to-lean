@@ -73,18 +73,18 @@ Often yes, if it is short to state: "for any minimizer" instead of "the estimato
 A frozen statement looks like this (simplified):
 
 ```lean
-theorem thm_recovery (X : PanelSeq Ω) (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (hA2 : X.Exogeneity μ η) (hA3 : X.Geometry μ η dg cdep Cz) (hA4 : X.Signal μ)
-    (hlam : X.PenaltyRate lam) :
-    CondOp X.𝒞 μ (recoveryGood X η dg lam KX) := by
+theorem thm_main1 (X : Model Ω) (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (hA1 : X.Moments μ p) (hA2 : X.Mixing μ c) (hA3 : X.Identification μ)
+    (hrate : X.Rate r) :
+    TendstoInProbability μ (fun n => X.estimator n) X.truth := by
   exact …
 ```
 
 How to read it:
-- `theorem thm_recovery` is the name.
-- Everything in parentheses before the colon is a **hypothesis** or a **parameter**. `(hA2 : X.Exogeneity μ η)` means "assume Assumption 2 holds". Check that **every** hypothesis corresponds to something in your theorem, and that none is missing.
+- `theorem thm_main1` is the name.
+- Everything in parentheses before the colon is a **hypothesis** or a **parameter**. `(hA2 : X.Mixing μ c)` means "assume Assumption 2 holds". Check that **every** hypothesis corresponds to something in your theorem, and that none is missing.
 - Square brackets, like `[IsProbabilityMeasure μ]`, are technical conditions (here: μ is a probability measure).
-- After the colon comes the **conclusion**. Names like `CondOp` and `recoveryGood` are defined in the Model library; their docstrings say what they mean in words ("for almost every realization of 𝒞, the event holds with conditional probability tending to one").
+- After the colon comes the **conclusion**. Names like `TendstoInProbability` and `X.estimator` are defined in Mathlib or in the Model library; their docstrings say what they mean in words ("the estimator converges in probability to the true value").
 - `:= by exact …` is the proof. You can ignore it.
 
-The milestone report puts a **table** next to the statement, mapping each paper hypothesis to its Lean name. Use that table. When unsure, ask Claude: "Explain the Lean statement of `thm_recovery` line by line, and say where each part appears in the LaTeX."
+The milestone report puts a **table** next to the statement, mapping each paper hypothesis to its Lean name. Use that table. When unsure, ask Claude: "Explain the Lean statement of `thm_main1` line by line, and say where each part appears in the LaTeX."

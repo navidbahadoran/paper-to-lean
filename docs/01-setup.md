@@ -118,7 +118,7 @@ Choosing the model is the decision that matters most for cost and success.
 | **Workers** (subagents) | **Opus** for hard mathematical nodes (concentration inequalities, delicate limits); **Sonnet** for routine Lean writing, refactors and builds | Sonnet is cheaper and fast for mechanical work |
 | **Auditors** | **Opus** | they must catch subtle mismatches in quantifiers and hypotheses |
 
-**Top-tier models** (for example Claude Fable) are stronger but use much more of your allowance. Opus was sufficient for a full graduate-level econometrics paper. Use a top-tier model only if Opus repeatedly fails on a specific node, and only for that node.
+**Top-tier models** (for example Claude Fable) are stronger but use much more of your allowance. Opus is usually sufficient for a full research paper. Use a top-tier model only if Opus repeatedly fails on a specific node, and only for that node.
 
 **Set the model** inside Claude Code:
 ```

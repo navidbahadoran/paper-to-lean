@@ -55,15 +55,14 @@ The run is designed so that you are asked almost nothing between milestones. At 
 3. **Anything stronger?** If Lean proved more than the paper states ("for every minimizer"), whether to upgrade the paper.
 4. **Next theorem**, or stop.
 
-## A realistic timeline (one real run)
+## A realistic timeline
 
-| Day | What happened |
+| When | What happens |
 |---|---|
-| 1–2 | setup; statements frozen and audited; graph built (244 nodes). The early audits found false clauses in several lemmas, which the author fixed in two patch sets |
-| 3, morning | Theorem 1 sealed; 9 patches, one of them THEOREM severity (a constant in an assumption was defined through a lemma that used that assumption) |
-| 3, afternoon | Theorem 2 sealed; no patches |
-| 3, evening | Theorem 3 sealed (about 10 h of agent time, including two waits for usage-limit resets); 4 MINOR patches. Then a uniqueness add-on to Theorem 1, proved in under an hour |
-| later | Theorems 3′ and 4 |
+| day 1–2 | setup; statements frozen and audited; dependency graph built. Early audits often find false clauses in some lemmas, which you fix in the paper before proving starts |
+| then, per theorem | a few hours to half a day of agent time, plus waits for usage-limit resets; a milestone report with its patches |
+| at each milestone | 15–60 minutes of your time: read the statements and patches, carry the patches into your paper |
+| later | add-ons (stronger statements, uniqueness, remarks you want verified) and a rebase if you revise the paper |
 
 ## If something looks wrong
 

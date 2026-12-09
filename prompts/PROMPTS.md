@@ -49,7 +49,7 @@ Milestone <thm> reviewed. Decisions: <accept all patches | reject P-0xx because 
 ## §6 Correction (the agent holds or assumes something wrong)
 
 ```
-Correction: <fact, e.g. "patch set 2 is already in source/<paperx>_work.tex (lemma tp_score is present)">. Drop the hold on <items> and continue per CLAUDE.md.
+Correction: <fact, e.g. "patch set 2 is already in source/<paperx>_work.tex (lemma uniform_bound is present)">. Drop the hold on <items> and continue per CLAUDE.md.
 ```
 
 ## §7 Rebase onto a revised paper (only at a milestone)

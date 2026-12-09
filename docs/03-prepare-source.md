@@ -7,7 +7,7 @@ The agent works best with **one `.tex` file** that contains the whole paper, app
 - If your paper uses `\input{}` / `\include{}`, flatten it, for example with `latexpand main.tex > paperx.tex` (part of TeX Live), or ask Claude Code to do it.
 - Keep the bibliography as is; it is not needed.
 - Make sure **every theorem, lemma, proposition, corollary, assumption and definition has a `\label{}`**, and so do the key displayed equations. The whole workflow refers to results by label. Unlabelled results get anonymous names and are hard to track.
-- Use stable, meaningful labels (`lem:t1_row_scores`, not `lem:5`). Do not rename them later: Lean files cite them.
+- Use stable, meaningful labels (`lem:uniform_bound`, not `lem:5`). Do not rename them later: Lean files cite them.
 
 ## 3.2 Two copies
 
@@ -30,7 +30,7 @@ git add source && git commit -m "Paper X source: frozen and working copies"
 Lean files and reports cite the paper like this:
 
 ```
-l.2806 [app:proof_hybrid_variance]
+l.2806 [app:proof_main2]
 ```
 
 That is, a line number in `paperx_work.tex` plus the `\label` of the unit that contains it. `scripts/texlabels.py` computes that label:

@@ -4,7 +4,7 @@
 
 **paper-to-lean** is a step-by-step workflow for **machine-checking the theorems of your own mathematical paper in Lean 4**, with AI coding agents (Claude Code and/or OpenAI Codex) doing the formalization and you stepping in only at milestones. You do not need to know Lean.
 
-It was developed while verifying an econometrics paper (high-dimensional dynamic panels: about 6,500 lines of LaTeX, five main theorems, roughly 40 supporting lemmas) and is written so you can repeat it for **any paper X**.
+It works for any paper whose main results are theorems with proofs (probability, statistics, econometrics, analysis, optimization, …): you follow the same steps for **your paper X**.
 
 **Start here — pick one:**
 

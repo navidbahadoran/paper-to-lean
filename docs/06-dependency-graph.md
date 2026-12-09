@@ -39,13 +39,13 @@ thm:main2 ──► lem:A
 
 | Kind | What | Example |
 |---|---|---|
-| `theorem`, `proposition`, `lemma`, `corollary`, `claim` | every labelled result, and named claims | `lem:t1_row_scores` |
-| `definition`, `display` | definitions, and displayed formulas that define or are reused | `def:regular`, `eq:sD` |
-| `step` | a substantive unnamed step inside a proof: a non-trivial estimate, a construction, a case split, a choice of parameters, a quantifier exchange | `thm:recovery#step3` |
+| `theorem`, `proposition`, `lemma`, `corollary`, `claim` | every labelled result, and named claims | `lem:uniform_bound` |
+| `definition`, `display` | definitions, and displayed formulas that define or are reused | `def:estimator`, `eq:rate` |
+| `step` | a substantive unnamed step inside a proof: a non-trivial estimate, a construction, a case split, a choice of parameters, a quantifier exchange | `thm:main1#step3` |
 | `application` | applying a conditional lemma where its premises must be discharged | `lem:A#apply-B` |
 | `route` | one of several alternative proofs | `thm:main2#route-direct` |
 | `external` | a result cited from outside the paper | `ext:fuk_nagaev` |
-| `assumption` | a standing assumption, declared in the header | `a:exogeneity` |
+| `assumption` | a standing assumption, declared in the header | `a:moments` |
 
 **Rule of thumb for steps:** make a step a node if leaving it out would hide something that could fail on its own or would need its own Lean lemma. Routine algebra is not a node.
 
@@ -62,27 +62,27 @@ thm:main2 ──► lem:A
 A node record looks like this:
 
 ```text
-NODE: lem:t1_row_scores
+NODE: lem:uniform_bound
 KIND: lemma
-TITLE: Uniform score and moment bounds
-STATEMENT_SOURCE: source/paperx_work.tex#lem:t1_row_scores@L3686-L3720
-PROOF_SOURCE: source/paperx_work.tex#lem:t1_row_scores@L3721-L3946
-CONTRACT_ID: B.t1.row_scores
+TITLE: Uniform bound on the score averages
+STATEMENT_SOURCE: source/paperx_work.tex#lem:uniform_bound@L3686-L3720
+PROOF_SOURCE: source/paperx_work.tex#lem:uniform_bound@L3721-L3946
+CONTRACT_ID: B.uniform_bound
 CONTRACT_VERSION: 1
-SOURCE_HYPOTHESES: Assumptions 2-4; 5(i)-(ii); 6
-SOURCE_QUANTIFIERS: for every M; uniformly in t (max over t)
-SOURCE_CONCLUSION: max_t ||N^-1 sum_i z_it u_it|| = O_p(delta_NT); ...
-CONSTANT_SCOPE: c_*, C^* depend only on constants of Assumptions 3 and 5
+SOURCE_HYPOTHESES: Assumptions 1-3
+SOURCE_QUANTIFIERS: uniformly in k (max over k)
+SOURCE_CONCLUSION: max_k |n^-1 sum_i X_ik| = O_p(r_n)
+CONSTANT_SCOPE: C depends only on the constants of Assumptions 2 and 3
 FROZEN_FILE: -
 FROZEN_DECL: -
 FROZEN_ANCHOR_ID: -
 FROZEN_ABI_SHA256: -
-DEPS: lem:t1_conditional_comparison, ext:fuk_nagaev, a:geometry
+DEPS: lem:coupling, ext:fuk_nagaev, a:dependence
 ROUTES: -
 ROUTE_FOR: -
-EDGE: lem:t1_conditional_comparison | paperx_work.tex@L3835 | coupling of separated collections
-EDGE: ext:fuk_nagaev | paperx_work.tex@L3840 | tail bound for each collection sum
-EDGE: a:geometry | paperx_work.tex@L3790 | localization (eq:assumption5_localization)
+EDGE: lem:coupling | paperx_work.tex@L3835 | coupling of separated blocks
+EDGE: ext:fuk_nagaev | paperx_work.tex@L3840 | tail bound for each block sum
+EDGE: a:dependence | paperx_work.tex@L3790 | mixing rate (eq:mixing)
 TOPOLOGY_STATUS: REVIEWED
 EXTRACTOR: worker-slice-4
 REVIEWER: reviewer-7
@@ -146,13 +146,13 @@ Open the dashboard section of `source/DEPGRAPH.md` and check:
 2. **External results.** Each one is either in Mathlib (cheap) or must be built in the general layer (expensive). Examples: Berry–Esseen, matrix Bernstein, a CLT for mixing arrays, Fuk–Nagaev. If one is a major theorem in its own right, consider assuming it as an explicit hypothesis and saying so in the paper.
 3. **`SOURCE_GAP` nodes.** Steps the paper uses but never proves. These are your future patches; read them now.
 4. **Excluded items.** Results in no theorem's closure are never verified. Decide whether to add anchors for them.
-5. **Circularity warnings.** For example, an assumption that refers to a constant fixed by a lemma whose proof uses that assumption. In one real run this was the first THEOREM-severity finding.
+5. **Circularity warnings.** For example, an assumption that refers to a constant fixed by a lemma whose proof uses that assumption. This kind of finding is often THEOREM severity.
 
 You do not need to approve the graph: the agent continues. But a gap or a circularity found here costs minutes to fix; found during proving, it costs hours.
 
 ## 6.8 How the graph is used afterwards
 
 - **Planning:** the orchestrator proves nodes in topological order (leaves first), and splits work so that workers get disjoint nodes.
-- **Status:** each node's `LEAN_STATUS` / `LEAN_REF` is updated as Lean declarations are proved. `source/status.md` reports "218 of 244 nodes closed".
+- **Status:** each node's `LEAN_STATUS` / `LEAN_REF` is updated as Lean declarations are proved. `source/status.md` reports, for example, "180 of 240 nodes closed".
 - **Patches:** when a patch changes a lemma, the graph shows which theorems are affected (everything whose closure contains it).
 - **Changes:** after publication, structural corrections are made as append-only `AMEND` records with a reviewer, never as silent edits.
