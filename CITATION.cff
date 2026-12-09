@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this workflow, please cite it as below."
+title: "paper-to-lean: an autonomous workflow for verifying the theorems of a mathematical paper in Lean 4"
+authors:
+  - family-names: Bahadoran
+    given-names: Navid
+date-released: 2026-12-08
+version: "1.0"
+license: CC-BY-4.0
+repository-code: "https://github.com/navidbahadoran/paper-to-lean"
+references:
+  - type: software
+    title: LeanAutoformalizationSkills
+    authors:
+      - family-names: Armstrong
+        given-names: Scott
+    repository-code: "https://github.com/scottnarmstrong/LeanAutoformalizationSkills"
+    license: CC-BY-4.0

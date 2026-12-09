@@ -1,0 +1,40 @@
+# Frozen-anchor manifest.
+# A change to an anchor file, or to a definition file listed under [[definition]], other than
+# in line references, needs a versioned successor (export_v2) with a new statement audit.
+# Check with: python -I scripts/check_anchors.py
+
+[meta]
+source = "source/paperx_work.tex"
+frozen_source = "source/paperx_frozen.tex"
+status = "source/status.md"
+toolchain = "<contents of lean-toolchain>"
+mathlib = "<mathlib tag>"
+# Directories whose .lean files are scanned for line references `l.N [label]`.
+scan = ["PaperXProb", "PaperXModel", "PaperX", "PaperXAnchor"]
+hash_rule = """sha256_normalized is the SHA-256 of the UTF-8 file after every line reference \
+`l.N`, `l.N–M` or `l.N-M`, together with a following ` [label]`, is replaced by `l.#`."""
+label_rule = """Every line reference carries the \\label of its source unit (scripts/texlabels.py)."""
+
+# ---------------------------------------------------------------------------
+# Example anchor (delete or replace)
+# ---------------------------------------------------------------------------
+
+[[anchor]]
+export = "PaperX.thm_main"
+source_label = "thm:main"
+source_lines = "100-120"
+path = "PaperXAnchor/Main.lean"
+sha256_normalized = "<python -I scripts/check_anchors.py --hash PaperXAnchor/Main.lean>"
+state = "DRAFT_SORRY"            # DRAFT_SORRY | PROVED | SUPERSEDED
+statement_audit = ""             # e.g. "PASS 2026-01-31, fresh auditor"
+seal_audit = ""
+# superseded_by = "PaperX.thm_main_v2"
+# superseded_reason = "..."
+
+# ---------------------------------------------------------------------------
+# Definition files the anchors depend on (hashed the same way)
+# ---------------------------------------------------------------------------
+
+[[definition]]
+path = "PaperXModel/Assumptions.lean"
+sha256_normalized = "<hash>"
