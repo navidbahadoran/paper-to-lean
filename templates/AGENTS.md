@@ -13,3 +13,4 @@ This project is worked on by two agents in turn: Claude Code and OpenAI Codex. *
 4. **Tag your work:** end each commit message with `(agent: codex)` and mark your entries in `source/status.md` the same way.
 5. **Before you stop** (milestone, usage limit, blocker): commit everything that builds and update `source/status.md`, so the other agent can continue.
 6. Do not edit `CLAUDE.md`, `AGENTS.md`, `anchors.toml` audit records, or anything outside this folder.
+7. **Run routine commands as single, plain commands** so the project's allow rules apply without prompts: `git add <file> <file> ...`, `git commit -m "..."`, `git status`, `git diff --cached --stat`, `lake build <target>`, `lake env lean <file>`, `python -I scripts/check_anchors.py`. Do not wrap them in PowerShell pipelines, variables, `;`-chains or `if` blocks; if you need a file list, write it out explicitly in the `git add` command.
