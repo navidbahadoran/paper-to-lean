@@ -13,7 +13,7 @@ Everything here is done once per computer. The commands are for **Windows with G
 | Tool | Why | Install |
 |---|---|---|
 | **Git** | version control; the agent commits after every green build | Windows: <https://git-scm.com/download/win> (this also installs **Git Bash**; use it as your terminal). macOS: `xcode-select --install`. Linux: your package manager |
-| **Python ≥ 3.10** | helper scripts (anchor checker, skill installer) | <https://www.python.org/downloads/>. On Windows tick "Add python.exe to PATH" |
+| **Python ≥ 3.11** | helper scripts (anchor checker, skill installer) | <https://www.python.org/downloads/>. On Windows tick "Add python.exe to PATH" |
 | **Node.js ≥ 18** | needed for the npm install of Claude Code | <https://nodejs.org> (LTS) |
 | **VS Code** + the `lean4` extension (optional) | to read Lean files with goals and errors shown | <https://code.visualstudio.com>, then Extensions → "lean4" |
 

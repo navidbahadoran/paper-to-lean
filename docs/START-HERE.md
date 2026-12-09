@@ -1,6 +1,6 @@
 # Start here: verifying your paper X, from zero
 
-This page walks a new user through the whole process once, in plain terms, and says what happens at each step and how long it takes. The numbered documents give the details.
+This page is a one-page overview of the whole process. **To actually do it, follow [STEP-BY-STEP.md](STEP-BY-STEP.md)**, which gives every command in order. The numbered documents give the background.
 
 ## Do I need to clone this repository?
 

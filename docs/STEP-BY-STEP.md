@@ -1,0 +1,373 @@
+# Step by step: verify the theorems of your paper X in Lean
+
+Follow the steps in order. Each step says **what to do**, the **exact command**, and **what you should see**. Do not skip the checks.
+
+- Commands are for a terminal: **Git Bash** on Windows, **Terminal** on macOS or Linux. Where they differ, both are given.
+- Replace `paperx` with a short name for your paper: lowercase letters and digits only, with no spaces or hyphens (for example `growthpaper`).
+- *As of December 2026.* If a command fails, check the linked official page; install commands change over time.
+
+---
+
+## Part A — One-time setup of your computer (about 1–2 hours)
+
+### Step 1. Create a working folder
+
+Everything (tools, toolkit, your Lean projects) goes in one folder.
+
+**Windows:** in File Explorer, create `D:\Programming` (or `C:\Programming`). In Git Bash this folder is `/d/Programming`.
+**macOS/Linux:**
+```bash
+mkdir -p ~/programming
+```
+
+From now on this folder is called **ROOT**. Remember it.
+
+### Step 2. Install Git
+
+- **Windows:** download from <https://git-scm.com/download/win> and install with the default options. This also installs **Git Bash**. From now on, open "Git Bash" from the Start menu whenever a step says "open a terminal".
+- **macOS:** open Terminal and run `xcode-select --install`.
+- **Linux:** `sudo apt install git` (or your distribution's package manager).
+
+Check, in a new terminal:
+```bash
+git --version
+```
+✅ You should see something like `git version 2.4x`.
+
+Tell Git who you are (once):
+```bash
+git config --global user.name  "Your Name"
+git config --global user.email "you@example.com"
+```
+
+### Step 3. Install Python (3.11 or newer)
+
+- **Windows:** <https://www.python.org/downloads/>. In the installer, **tick "Add python.exe to PATH"**.
+- **macOS:** <https://www.python.org/downloads/>, or `brew install python`.
+- **Linux:** usually already installed; otherwise `sudo apt install python3`.
+
+Check:
+```bash
+python --version        # Windows
+python3 --version       # macOS/Linux
+```
+✅ `Python 3.11` or higher.
+
+### Step 4. Install Node.js (needed to install Claude Code)
+
+Download the **LTS** version from <https://nodejs.org> and install it with the default options.
+
+Check:
+```bash
+node --version
+```
+✅ `v20` or higher.
+
+### Step 5. Install Lean (through elan)
+
+Optional but recommended: keep Lean inside ROOT. Run this first, and **add the same line to the end of your `~/.bashrc`** (Windows Git Bash) or `~/.zshrc` (macOS) so it is permanent:
+```bash
+export ELAN_HOME=/d/Programming/.elan        # Windows (adjust the drive)
+export ELAN_HOME=$HOME/programming/.elan     # macOS/Linux
+```
+
+Install:
+```bash
+curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+```
+**Close the terminal and open a new one.** Check:
+```bash
+elan --version
+```
+✅ `elan 4.x` or similar. If "command not found": see <https://lean-lang.org/install/>.
+
+### Step 6. Install Claude Code
+
+```bash
+npm install -g @anthropic-ai/claude-code
+claude --version
+```
+✅ A version number. If this fails, use the installer on <https://docs.claude.com/en/docs/claude-code/setup>.
+
+### Step 7. Get a Claude plan and log in
+
+1. You need a paid plan with high usage. A **Max** plan is recommended for long runs (<https://claude.ai>, Settings → Billing; see <https://support.claude.com> for current plans).
+2. In the terminal, run:
+   ```bash
+   claude
+   ```
+   (Windows: if typing does nothing, close it with Ctrl+C and run `winpty claude` instead.)
+3. Follow the login link in your browser and approve.
+4. Type `/exit` to leave.
+
+✅ Next time you run `claude`, it opens without asking you to log in.
+
+### Step 8. Clone the toolkit and the skills
+
+```bash
+cd /d/Programming            # Windows; macOS/Linux: cd ~/programming
+git clone https://github.com/navidbahadoran/paper-to-lean.git
+git clone https://github.com/scottnarmstrong/LeanAutoformalizationSkills.git
+mkdir -p lean-common
+ls
+```
+✅ You see `paper-to-lean`, `LeanAutoformalizationSkills`, `lean-common`.
+
+- `paper-to-lean` is this toolkit. You copy from it; you never work inside it.
+- `LeanAutoformalizationSkills` contains the agent skills. Do not move or delete it later: projects link to it.
+- `lean-common` will hold one shared copy of Mathlib.
+
+**Part A is done.** You never repeat it on this computer.
+
+---
+
+## Part B — Create the project for paper X (about 45 minutes)
+
+### Step 9. Create the Lean project
+
+```bash
+cd /d/Programming            # Windows; macOS/Linux: cd ~/programming
+lake new paperxlean math
+cd paperxlean
+ls
+```
+✅ You see `lakefile.toml`, `lean-toolchain` and a few other files.
+
+### Step 10. Choose and pin the Mathlib version
+
+1. List the recent Mathlib versions:
+   ```bash
+   git ls-remote --tags https://github.com/leanprover-community/mathlib4 | grep -o 'v4\.[0-9]*\.[0-9]*$' | sort -V | tail -5
+   ```
+   Pick the **last line**, for example `v4.37.0`. Below it is called `TAG`.
+2. Set the matching Lean version:
+   ```bash
+   TAG=v4.37.0          # ← put your tag here
+   curl -sL https://raw.githubusercontent.com/leanprover-community/mathlib4/$TAG/lean-toolchain > lean-toolchain
+   cat lean-toolchain
+   ```
+   ✅ It prints something like `leanprover/lean4:v4.37.0`.
+3. Replace the project's `lakefile.toml` with the template:
+   ```bash
+   cp ../paper-to-lean/templates/lakefile.toml lakefile.toml
+   ```
+4. Open `lakefile.toml` in any text editor (Notepad, VS Code) and change:
+   - `name = "paperxlean"` → your project name;
+   - `rev = "<mathlib tag, e.g. v4.xx.0>"` → `rev = "v4.37.0"` (your TAG);
+   - every `PaperX` → your library prefix, for example `GrowthPaper` (4 places, plus the `globs` line).
+
+   Save.
+
+### Step 11. Download Mathlib
+
+```bash
+lake update
+lake exe cache get
+```
+✅ The first command downloads Mathlib's source (a few minutes); the second downloads the compiled files (a few minutes). If `lake exe cache get` says files are missing, run it again.
+
+### Step 12. Create the four libraries
+
+Replace `PaperX` with your prefix:
+```bash
+P=PaperX                      # ← your prefix, e.g. GrowthPaper
+for L in ${P}Prob ${P}Model ${P} ${P}Anchor; do mkdir -p $L; printf 'import Mathlib\n' > $L.lean; done
+rm -rf Paperxlean Paperxlean.lean Main.lean   # sample library that lake new created (named after your project, first letter capital)
+lake build ${P}Prob ${P}Model ${P}
+```
+✅ It ends with `Build completed successfully`. It should take about a minute. If it starts compiling thousands of Mathlib files, stop it (Ctrl+C) and redo Step 11.
+
+### Step 13. Copy the helper files from the toolkit
+
+```bash
+mkdir -p source scripts
+cp ../paper-to-lean/scripts/*.py scripts/
+cp ../paper-to-lean/templates/source/*.md source/
+cp ../paper-to-lean/templates/anchors.toml .
+cp ../paper-to-lean/templates/CLAUDE.md .
+ls source scripts
+```
+✅ `source/` has `patch_log.md decisions.md status.md milestone_TEMPLATE.md`; `scripts/` has `check_anchors.py texlabels.py patch_hunks.py`.
+
+### Step 14. Install the skills into the project
+
+```bash
+python ../LeanAutoformalizationSkills/scripts/install_skills.py --agent claude --project . --dry-run
+python ../LeanAutoformalizationSkills/scripts/install_skills.py --agent claude --project .
+ls .claude/skills
+```
+(macOS/Linux: `python3` instead of `python`.)
+✅ You see about 12 folders: `lean-workflow`, `lean-orchestrator`, `lean-statement-audit`, `build-proof-dependency-graph`, …
+
+### Step 15. Put your paper in
+
+1. Make sure your paper is **one `.tex` file** containing everything, appendices included. If it uses `\input{…}`, combine it first (for example `latexpand main.tex > paperx.tex`).
+2. Make sure every theorem, lemma, assumption and definition has a `\label{…}`.
+3. Copy it in twice:
+   ```bash
+   cp /path/to/your/paperx.tex source/paperx_frozen.tex
+   cp source/paperx_frozen.tex source/paperx_work.tex
+   ```
+   (Windows example: `cp /c/Users/you/Downloads/paperx.tex source/paperx_frozen.tex`. From Overleaf: Menu → Download → Source, unzip, use the main `.tex`.)
+
+✅ `ls source` shows `paperx_frozen.tex` and `paperx_work.tex`.
+
+### Step 16. Fill in the standing rules (`CLAUDE.md`)
+
+Open `CLAUDE.md` in a text editor and replace every `<...>`:
+
+| Placeholder | Example |
+|---|---|
+| `<paperxlean>` | `growthpaperlean` |
+| `<Paper X>` | `the growth paper (Smith & Lee, 2026)` |
+| `<PaperX>` | `GrowthPaper` |
+| `<paperx>` | `growthpaper` (the stem of the two `.tex` files) |
+| `<THEOREM LIST>` | `Theorem 1 (thm:consistency), Theorem 2 (thm:clt), Theorem 3 (thm:bootstrap)` |
+| `<ASSUMPTION LIST>` | `Assumptions 1–5` |
+| `<GENERAL LAYER>` | `martingale CLT, mixing inequalities, matrix concentration` |
+| `<3>` | `3` (parallel workers; use `2` to stretch your usage allowance) |
+
+Delete the comment block at the top. Save.
+
+Do the same in `anchors.toml`: set `source`, `frozen_source`, `toolchain`, `mathlib` and the four library names in `scan`. Delete the example `[[anchor]]` and `[[definition]]` entries; the agent adds the real ones.
+
+### Step 17. Save everything in Git
+
+```bash
+printf '.lake/\n__pycache__/\n.claude/settings.local.json\n' >> .gitignore
+git init
+git add -A
+git commit -m "Project for paper X: Mathlib pin, layers, helper files, source"
+```
+✅ The commit succeeds. (Optional: create a **private** repository on GitHub and push.)
+
+**Part B is done.**
+
+---
+
+## Part C — Run the agent (hours to days; you check in occasionally)
+
+### Step 18. Start Claude Code in the project and set the model
+
+```bash
+cd /d/Programming/paperxlean       # macOS/Linux: cd ~/programming/paperxlean
+claude                             # Windows, if needed: winpty claude
+```
+Inside Claude Code, type:
+```
+/model opus
+```
+✅ It confirms the model.
+
+### Step 19. Allow the commands it needs (once per project)
+
+Inside Claude Code, type `/permissions`. Choose **Allow** → **Add rule**, and add these three rules one by one:
+```
+Bash(lake:*)
+Bash(git:*)
+Bash(python:*)
+```
+(macOS/Linux: also `Bash(python3:*)`.) When asked where to save, choose **Project settings (local)**. Press Esc to leave the menu.
+
+✅ The agent can now build, commit and run the checker without asking each time. Everything else still asks.
+
+### Step 20. Paste the kick-off prompt
+
+Open `../paper-to-lean/prompts/PROMPTS.md`, copy **§1 Kick-off**, replace the `<...>` (the same values as in Step 16), paste it into Claude Code and press Enter.
+
+✅ The agent says what it is going to do and starts. It will:
+1. write your model and assumptions in Lean;
+2. write the Lean statement of each main theorem and have a separate auditor check each one against your LaTeX;
+3. build the dependency graph of the paper beneath those statements;
+4. prove the first theorem, bottom-up.
+
+### Step 21. Leave it running
+
+- Leave the terminal window open. Do not type at the `>` prompt while it shows `Waiting for … background agents`.
+- Your computer must stay on and awake. On Windows: Settings → System → Power → Sleep: Never, while it runs.
+
+### Step 22. Check progress (from a second terminal)
+
+Open a **second** Git Bash or Terminal window:
+```bash
+cd /d/Programming/paperxlean
+git log --format='%h %ad %s' --date=format:%H:%M -10    # what got finished, and when
+sed -n 1,30p source/status.md                           # where it is now
+ls source | grep milestone                              # finished theorems
+```
+✅ New commits appear every 5–30 minutes while it works.
+
+### Step 23. If it stops: what to type
+
+| You see | Type in Claude Code |
+|---|---|
+| `hit your 5-hour limit · resets 1:50pm` | wait until that time, then paste **PROMPTS.md §4** |
+| the `>` prompt, no "Waiting…" line, no new milestone file | `continue per CLAUDE.md` |
+| you closed the window or restarted the computer | in the project folder: `claude --continue` (Windows: `winpty claude --continue`), then paste **PROMPTS.md §3** |
+| a question about a permission | read it; answer Yes for a normal build or check command, No for anything unexpected |
+
+### Step 24. When a theorem is finished (milestone)
+
+The agent writes `source/milestone_<theorem>.md` and stops. Then:
+
+1. Open that file. Read:
+   - the **statement table** (does the Lean statement say what your theorem says?);
+   - the **patches**, THEOREM and MAJOR first;
+   - "**Unused hypotheses and extra strength**".
+2. Optionally verify yourself:
+   ```bash
+   lake build
+   python scripts/check_anchors.py
+   ```
+   ✅ Both report success.
+3. Go to Part D to carry the patches into your paper.
+4. Send the agent on: paste **PROMPTS.md §5** with your decisions.
+
+---
+
+## Part D — Bring the fixes into your real paper (15 minutes per milestone)
+
+### Step 25. Get the exact changes
+
+1. Download the current version of your manuscript as `MANUSCRIPT.tex` into the project folder (Overleaf: Menu → Download → Source).
+2. Run:
+   ```bash
+   python scripts/patch_hunks.py source/paperx_frozen.tex source/paperx_work.tex MANUSCRIPT.tex
+   ```
+✅ It prints, for example, `12 hunks: {'APPLY': 10, 'DONE': 2, 'MISSING': 0}` and writes `source/patch_hunks.md`.
+
+### Step 26. Apply them
+
+Open `source/patch_hunks.md`. For each **APPLY** item:
+- **Overleaf:** turn on Review → Track changes; press Ctrl+F; paste the FIND text; replace it with the REPLACE text.
+- **Local LaTeX:** or let the script do all of them:
+  ```bash
+  python scripts/patch_hunks.py source/paperx_frozen.tex source/paperx_work.tex MANUSCRIPT.tex --apply MANUSCRIPT_patched.tex
+  ```
+
+Recompile. ✅ No errors.
+
+THEOREM and MAJOR patches: discuss with your co-authors first ([09-patches-back-to-paper.md](09-patches-back-to-paper.md#93-what-to-apply-and-what-to-discuss-first)).
+
+### Step 27. Repeat Parts C and D for each theorem
+
+After the last milestone, see [10-after-verification.md](10-after-verification.md): statement upgrades, publishing the Lean project, and a DOI.
+
+---
+
+## Where to read more
+
+| Topic | Document |
+|---|---|
+| concepts and roles | [00-overview.md](00-overview.md) |
+| setup details and choosing a model | [01-setup.md](01-setup.md) |
+| project layout | [02-create-project.md](02-create-project.md) |
+| preparing the `.tex` | [03-prepare-source.md](03-prepare-source.md) |
+| what `CLAUDE.md` does | [04-standing-rules.md](04-standing-rules.md) |
+| statements, audits, hashes | [05-freeze-statements.md](05-freeze-statements.md) |
+| the dependency graph | [06-dependency-graph.md](06-dependency-graph.md) |
+| running, monitoring, resuming | [07-autonomous-run.md](07-autonomous-run.md) |
+| milestones and sealing | [08-milestones-and-sealing.md](08-milestones-and-sealing.md) |
+| patches | [09-patches-back-to-paper.md](09-patches-back-to-paper.md) |
+| after verification | [10-after-verification.md](10-after-verification.md) |
+| problems | [11-troubleshooting.md](11-troubleshooting.md) |
