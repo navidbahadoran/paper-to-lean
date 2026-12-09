@@ -31,7 +31,7 @@ So any agent that reads the rules and the status can pick up where the other sto
    ls .agents/skills
    ```
 3. **Give Codex the standing rules.** Codex reads `AGENTS.md` in the project root. Copy [`templates/AGENTS.md`](../templates/AGENTS.md) into the project. It tells Codex to follow `CLAUDE.md`, so there is only one rulebook to maintain, and it adds the few Codex-specific points.
-4. **Pick the model, for this project only.** Create `.codex/config.toml` in the project folder (Codex reads it only for trusted projects, and it overrides `~/.codex/config.toml`):
+4. **Pick the model, for this project only.** Create `.codex/config.toml` in the project folder (template: [`templates/codex/config.toml`](../templates/codex/config.toml)) (Codex reads it only for trusted projects, and it overrides `~/.codex/config.toml`):
    ```toml
    model = "gpt-6.2-sol"            # the everyday strong model; Astra is the top tier
    model_reasoning_effort = "high"  # proofs need it; use "medium" to stretch the allowance
@@ -90,7 +90,7 @@ cp ../paper-to-lean/scripts/relay.sh scripts/
 bash scripts/relay.sh                 # Windows: in Git Bash
 ```
 
-Settings at the top of the script: which agent starts, sleep times, and the exact commands for each agent. Logs go to `source/relay.log`; one line per switch.
+Settings at the top of the script: which agent starts, sleep times, and the exact commands for each agent. Logs go to `source/relay.log`; one line per switch. Full guide to both modes, new campaigns and the log: [14-interactive-or-relay.md](14-interactive-or-relay.md).
 
 **Limits of the relay:**
 - **Workers:** Claude Code runs parallel worker subagents inside one session. Codex may handle workers differently (sequentially, or through its own mechanism). Progress continues either way, but speed differs.

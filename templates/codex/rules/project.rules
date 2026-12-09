@@ -1,0 +1,27 @@
+# Copy to <project>/.codex/rules/<project>.rules. Commands Codex may run without asking.
+# Loaded only when the folder is trusted. Restart Codex after editing.
+# Not allowed (refused): git push/reset/clean/checkout, rm, anything else.
+# Rules match only simple commands: AGENTS.md tells Codex to run one plain command per call.
+
+prefix_rule(
+    pattern = ["git", ["status", "diff", "log", "show", "add", "commit", "rev-parse", "ls-files", "mv", "stash"]],
+    decision = "allow",
+    justification = "routine local git; no push, reset, clean or checkout",
+    match = ["git commit -m msg", "git status --short"],
+    not_match = ["git push origin main", "git reset --hard"],
+)
+
+prefix_rule(
+    pattern = ["lake", ["build", "env", "exe"]],
+    decision = "allow",
+    justification = "build and check Lean files",
+    match = ["lake build", "lake env lean x.lean"],
+    not_match = ["lake update"],
+)
+
+prefix_rule(
+    pattern = [["python", "python3"], ["-I", "scripts/check_anchors.py", "scripts/texlabels.py"]],
+    decision = "allow",
+    justification = "the project's anchor and label checkers",
+    match = ["python -I scripts/check_anchors.py"],
+)

@@ -102,3 +102,12 @@ Keep `source/status.md` current: the current campaign, open inputs, running work
 ## Do not end your turn early
 
 Progress reports are not stopping points. If workers are still running, wait for them and keep integrating. When they finish, start the next nodes. End your turn only at a milestone or under one of the "Also stop if" conditions above. Status goes into `source/status.md`, not into a message to the author.
+
+## Commands in relay mode (non-interactive runs)
+
+In relay runs (`claude -p`, `codex exec`) nobody can approve a command, so only the allow-listed tools work. Use the **Bash** tool (not PowerShell), one plain command per call:
+`lake build <target>`, `lake env lean <file>`, `git add <file> ...`, `git commit -m "..."`, `git status`, `python -I scripts/check_anchors.py`, and read-only commands (`ls`, `cat`, `grep`, `find`, `sed`, `head`, `tail`, `wc`, `diff`). Do not prefix commands with `timeout`, environment-variable assignments or `cd ... &&` chains; run from the project root. Give workers the same instruction. If a needed command is refused, record the exact command in `source/status.md` and continue with what is allowed.
+
+## Current campaign
+
+If `source/status.md` starts with a "CURRENT CAMPAIGN" pointer to a `source/campaign_*.md` file, that file is the task: it overrides any "next step" further down in the status.

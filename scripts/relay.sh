@@ -19,7 +19,8 @@ LOG="source/relay.log"
 # Claude Code: print mode, continue the most recent session in this folder.
 CLAUDE_CMD=(claude -p --continue --model opus --allowedTools "Read" "Edit" "Write" "Glob" "Grep" "Task" "TodoWrite" \
   "Bash(lake:*)" "Bash(git:*)" "Bash(python:*)" "Bash(python3:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" \
-  "Bash(tail:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(sed:*)" "Bash(wc:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(mv:*)" "--")
+  "Bash(tail:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(sed:*)" "Bash(wc:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(mv:*)" \
+  "Bash(cd:*)" "Bash(echo:*)" "Bash(printf:*)" "Bash(sort:*)" "Bash(uniq:*)" "Bash(diff:*)" "Bash(touch:*)" "PowerShell" "--")
 # Codex: non-interactive exec with workspace write access.
 CODEX_CMD=(codex exec)   # approvals and sandbox come from the project .codex/config.toml
 

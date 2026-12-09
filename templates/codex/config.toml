@@ -1,0 +1,14 @@
+# Copy to <project>/.codex/config.toml. Codex settings for this project only
+# (overrides ~/.codex/config.toml). Loaded only when the folder is trusted in Codex.
+# Restart Codex after editing.
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"   # "high" for hard proofs, "medium" to stretch the allowance
+
+# Never stop to ask. Codex edits and builds inside the project sandbox; anything that
+# would leave it is refused, not asked, EXCEPT the commands allowed in .codex/rules/*.rules.
+# The sandbox keeps .git read-only, so the git allow rule is what lets Codex commit.
+approval_policy = "never"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = false
