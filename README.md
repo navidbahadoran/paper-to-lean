@@ -80,6 +80,7 @@ Full commands and checks for each step: **[docs/STEP-BY-STEP.md](docs/STEP-BY-ST
 | 10 | [docs/10-after-verification.md](docs/10-after-verification.md): add-ons, statement upgrades, publishing, archiving | — |
 | 11 | [docs/11-troubleshooting.md](docs/11-troubleshooting.md): what goes wrong and how to fix it | — |
 | 12 | [docs/12-faq.md](docs/12-faq.md): costs, hardware, privacy, co-authors, reading a Lean statement | 10 min |
+| 13 | [docs/13-codex-and-failover.md](docs/13-codex-and-failover.md): use OpenAI Codex too; switch agents when one hits its limit (manual or `scripts/relay.sh`) | 30 min setup |
 
 Templates you copy into your project are in [`templates/`](templates/), helper scripts in [`scripts/`](scripts/), and ready-to-paste prompts in [`prompts/PROMPTS.md`](prompts/PROMPTS.md).
 

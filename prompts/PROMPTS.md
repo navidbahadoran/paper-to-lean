@@ -75,6 +75,14 @@ Add-on to Theorem <n> (not a new milestone): prove in Lean that <claim>. Route: 
 Add an anchor for <label> (<one-line description>) in <PaperX>Anchor, audit it, and prove it after the current milestone, as its own milestone milestone_<label>.md.
 ```
 
+## §11 Handover between agents (Claude Code ⇄ Codex)
+
+Use when one agent has hit its usage limit and you start the other in the same folder (only one agent at a time). Replace <AGENT> with `claude` or `codex`.
+
+```
+Handover per CLAUDE.md (Codex: per AGENTS.md). Read source/status.md, git log --oneline -15 and git status. Uncommitted files are interrupted work from the previous agent: keep what builds, discard broken partial files, commit. Then continue the current campaign toward its milestone with at most 2 parallel workers. Tag commits with "(agent: <AGENT>)". Before you stop for any reason, commit everything that builds and update source/status.md.
+```
+
 ## §10 Prepare for publication
 
 ```
