@@ -1,8 +1,10 @@
-# 6. Freezing statements: anchors, audits and hashes
+# 5. Freezing statements: anchors, audits and hashes
+
+> This comes **before** the dependency graph ([06](06-dependency-graph.md)): the graph-building skill takes the frozen anchors as its roots.
 
 The most important protection against a "verified" result that verifies the wrong thing is to **fix the Lean statement of each main theorem before proving it, and to have it checked independently**.
 
-## 6.1 What an anchor is
+## 5.1 What an anchor is
 
 An anchor is one Lean file in the quarantined library `PaperXAnchor` with:
 
@@ -14,7 +16,7 @@ Template: [`templates/anchor_TEMPLATE.lean`](../templates/anchor_TEMPLATE.lean).
 
 The definitions the statement uses (the model, the assumptions as structures, the estimator) live in `PaperXModel`. Their files are listed in `anchors.toml` as `[[definition]]` entries and hashed too, so a definition cannot drift under a frozen statement.
 
-## 6.2 The manifest `anchors.toml`
+## 5.2 The manifest `anchors.toml`
 
 One entry per anchor (template: [`templates/anchors.toml`](../templates/anchors.toml)):
 
@@ -35,7 +37,7 @@ seal_audit = ""
 2. every line reference `l.N [label]` in every Lean file points into the labelled unit it names;
 3. every anchor's `source_lines` start is inside its `source_label`.
 
-## 6.3 Statement audit
+## 5.3 Statement audit
 
 Before an anchor is frozen, a **fresh subagent** with the `lean-statement-audit` skill compares the Lean statement with the LaTeX. It sees only the source and the Lean file, not the orchestrator's reasoning. It classifies every binder (hypothesis):
 
@@ -53,7 +55,7 @@ The audit passes only with EXCESS = 0 and the conclusion matching. Typical failu
 - an extra hypothesis that is actually the conclusion in disguise;
 - a "for some constant" where the paper fixes the constant.
 
-## 6.4 Your review
+## 5.4 Your review
 
 The agent freezes without waiting for you (that is the point of the independent audit). Still, **read each main theorem's anchor file once**. It is 20–60 lines. You know what the theorem means; check that the Lean says it. If you disagree, tell the agent:
 
@@ -61,7 +63,7 @@ The agent freezes without waiting for you (that is the point of the independent 
 Anchor <name> does not match my intent: <what is wrong>. Create a versioned successor <name>_v2 with <fix>, re-run the statement audit, and mark the old one SUPERSEDED with the reason.
 ```
 
-## 6.5 When a statement is false
+## 5.5 When a statement is false
 
 Sometimes formalization shows that a lemma, as stated, is false (for example a clause that fails for a degenerate case). The agent then:
 1. writes a counterexample in `source/patch_log.md`;

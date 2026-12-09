@@ -9,13 +9,13 @@ Paste these into Claude Code. Replace `<...>`. Each prompt assumes `CLAUDE.md` i
 ```
 Read CLAUDE.md and follow it. Paper: source/<paperx>_work.tex (a copy of source/<paperx>_frozen.tex). Main theorems in order: <THEOREM LIST>.
 
-Phase 1, graph: use build-proof-dependency-graph to write source/depgraph.json (every theorem, lemma, proposition, corollary, definition, assumption, non-trivial proof step and external result as nodes; deps as edges; one cone per main theorem; a topological order) and source/depgraph.md (counts, cones, external results by topic, anything circular or unused).
+Phase 1, architecture: use lean-project-architecture to plan the modules of <PaperX>Prob, <PaperX>Model, <PaperX> and <PaperX>Anchor. Write the model, the definitions and the assumptions in <PaperX>Model.
 
-Phase 2, architecture: use lean-project-architecture to plan the modules of <PaperX>Prob, <PaperX>Model, <PaperX> and <PaperX>Anchor. Write the model, the definitions and the assumptions in <PaperX>Model.
+Phase 2, statements: write one anchor per main theorem in <PaperX>Anchor (exact statement, `sorry` proof). Audit each with a fresh lean-statement-audit subagent, record it in anchors.toml with its hash, and run scripts/check_anchors.py.
 
-Phase 3, statements: write the anchor of <first theorem> in <PaperX>Anchor (statement, `sorry` proof), audit it with a fresh lean-statement-audit subagent, record it in anchors.toml with its hash, and run scripts/check_anchors.py.
+Phase 3, graph: use build-proof-dependency-graph with these anchors as roots (see docs/06 of paper-to-lean): source/DEPGRAPH.md and source/DEPGRAPH_COVERAGE.md, parallel extraction, independent reviews, all linter gates passed, export source/depgraph.json. If the skill's linter needs a JSON frozen-anchor manifest, generate it from anchors.toml.
 
-Phase 4, proofs: work bottom-up through the cone of <first theorem> with parallel workers, per CLAUDE.md, until the milestone. Do not stop before the milestone except as CLAUDE.md allows.
+Phase 4, proofs: work bottom-up through the closure of <first theorem> with parallel workers, per CLAUDE.md, until the milestone. Do not stop before the milestone except as CLAUDE.md allows.
 ```
 
 ## §2 Ask for a status summary (mid-run)

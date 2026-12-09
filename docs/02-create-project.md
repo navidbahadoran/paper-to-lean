@@ -56,7 +56,7 @@ The resulting layout:
 ```
 paperxlean/
 ├── CLAUDE.md              standing rules for the agent (step 4)
-├── anchors.toml           manifest of frozen statements (step 6)
+├── anchors.toml           manifest of frozen statements (step 5)
 ├── lakefile.toml          libraries and the Mathlib pin
 ├── lean-toolchain
 ├── PaperXProb/  PaperXProb.lean      general mathematics layer

@@ -28,7 +28,7 @@ Step 2 is the bulk of the work: tens of thousands of lines of Lean. An AI agent 
   - **MINOR**: wording, constants, rates, or one proof step.
   - **MAJOR**: a lemma statement changes, or an assumption is used that the proof did not cite.
   - **THEOREM**: a main theorem's hypotheses or conclusion change.
-- **Dependency graph** (`source/depgraph.json`): nodes (theorem, lemma, definition, assumption, proof step, external result) and edges. The **cone** of a theorem is everything it depends on.
+- **Dependency graph** (`source/DEPGRAPH.md`, built beneath the frozen anchors): nodes (theorem, lemma, definition, assumption, proof step, external result) and edges. The **cone** of a theorem is everything it depends on.
 - **Anchor**: the frozen Lean statement of a main theorem (or of a key lemma), in its own file in a quarantined library (`PaperXAnchor`), proved first with `sorry`. Each anchor is listed in `anchors.toml` with the SHA-256 hash of its file, so it cannot change silently.
 - **Provider**: the theorem in the proof libraries that has exactly the anchor's hypotheses and conclusion. Sealing replaces the anchor's `sorry` with a one-line call to the provider.
 - **Seal**: the anchor's `sorry` is replaced by the provider; the axiom check, the kernel replay and an independent seal audit all pass.

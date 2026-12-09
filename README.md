@@ -23,11 +23,11 @@ It was developed while verifying the theorems of an econometrics paper (high-dim
 paper X (LaTeX)
    │  freeze a copy, work on a second copy
    ▼
-dependency graph ──► every theorem, lemma, definition, assumption, proof step and external result
-   │                  (nodes) and who uses whom (edges); one "cone" per main theorem
-   ▼
 freeze statements ─► Lean statements of the main theorems ("anchors"), each with `sorry`,
    │                  audited against the paper by a fresh agent, hashed and locked
+   ▼
+dependency graph ──► beneath those anchors: every lemma, definition, assumption, proof step and
+   │                  external result (nodes) and who uses whom (edges), independently reviewed
    ▼
 autonomous loop ───► orchestrator agent + parallel worker agents walk each cone bottom-up:
    │                  general tools → model → lemmas → theorem; patch the paper when needed
@@ -39,6 +39,8 @@ milestone ─────────► seal: no sorry, axiom check, kernel rep
 
 ## Read in this order
 
+**New here? Read [docs/START-HERE.md](docs/START-HERE.md) first:** the whole process once, in plain terms, including what to clone.
+
 | Step | Document | Time |
 |---|---|---|
 | 0 | [docs/00-overview.md](docs/00-overview.md): concepts, roles, what to expect | 10 min |
@@ -46,8 +48,8 @@ milestone ─────────► seal: no sorry, axiom check, kernel rep
 | 2 | [docs/02-create-project.md](docs/02-create-project.md): create the Lean project for paper X | 30 min |
 | 3 | [docs/03-prepare-source.md](docs/03-prepare-source.md): frozen copy, working copy, labels | 15 min |
 | 4 | [docs/04-standing-rules.md](docs/04-standing-rules.md): write `CLAUDE.md`, the agent's standing rules | 30 min |
-| 5 | [docs/05-dependency-graph.md](docs/05-dependency-graph.md): extract the whole-paper graph | agent: 1–3 h |
-| 6 | [docs/06-freeze-statements.md](docs/06-freeze-statements.md): anchors, audits, hashes | agent: 1–3 h, you: review |
+| 5 | [docs/05-freeze-statements.md](docs/05-freeze-statements.md): Lean statements of the main theorems, audited and frozen | agent: 1–3 h, you: review |
+| 6 | [docs/06-dependency-graph.md](docs/06-dependency-graph.md): the whole-paper dependency graph beneath those statements | agent: 1–3 h |
 | 7 | [docs/07-autonomous-run.md](docs/07-autonomous-run.md): launch, monitor, resume, usage limits | agent: hours to days |
 | 8 | [docs/08-milestones-and-sealing.md](docs/08-milestones-and-sealing.md): what a finished theorem looks like | — |
 | 9 | [docs/09-patches-back-to-paper.md](docs/09-patches-back-to-paper.md): carry fixes into your real manuscript | 15 min per batch |
@@ -60,18 +62,20 @@ Templates you copy into your project are in [`templates/`](templates/), helper s
 
 ```bash
 cd ~/programming                                  # wherever you keep projects
+git clone https://github.com/navidbahadoran/paper-to-lean.git          # this toolkit (once)
+git clone https://github.com/scottnarmstrong/LeanAutoformalizationSkills.git   # the skills (once)
 lake new paperxlean math && cd paperxlean       # Lean project with Mathlib
 # replace lakefile.toml with templates/lakefile.toml and pin Mathlib (docs/02), then:
 lake update && lake exe cache get                 # download compiled Mathlib
 mkdir -p source scripts
 cp /path/to/paperx.tex source/paperx_frozen.tex
 cp source/paperx_frozen.tex source/paperx_work.tex
-cp /path/to/paper-to-lean/scripts/*.py scripts/
-cp -r /path/to/paper-to-lean/templates/source/*.md source/
-cp /path/to/paper-to-lean/templates/anchors.toml .
-cp /path/to/paper-to-lean/templates/CLAUDE.md .
+cp ../paper-to-lean/scripts/*.py scripts/
+cp -r ../paper-to-lean/templates/source/*.md source/
+cp ../paper-to-lean/templates/anchors.toml .
+cp ../paper-to-lean/templates/CLAUDE.md .
 # edit CLAUDE.md: paper name, theorem list, library names (see docs/04)
-python3 /path/to/LeanAutoformalizationSkills/scripts/install_skills.py --agent claude --project .
+python3 ../LeanAutoformalizationSkills/scripts/install_skills.py --agent claude --project .
 git init && git add -A && git commit -m "Initial project for paper X"
 claude                                            # then /model opus, then paste prompts/PROMPTS.md §1
 ```

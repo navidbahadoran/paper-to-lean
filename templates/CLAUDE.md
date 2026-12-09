@@ -50,7 +50,7 @@ Delete this comment afterwards.
 
 ## Workflow (lean-orchestrator)
 
-- **Graph:** build the whole-paper dependency graph once, in `source/depgraph.json` (build-proof-dependency-graph). Include proof steps and external results as nodes. Record one cone per main theorem.
+- **Statements first, then the graph:** freeze and audit the main theorems' anchors, then build the dependency graph beneath them once, with build-proof-dependency-graph (`source/DEPGRAPH.md`, `source/DEPGRAPH_COVERAGE.md`, linter gates passed; export `source/depgraph.json`). Keep each node's LEAN_STATUS/LEAN_REF current as declarations are proved.
 - **Order:** freeze top-down, prove bottom-up. Theorems in this order: <THEOREM LIST>. Prove the general-layer and model nodes each theorem needs before that theorem's own nodes.
 - **Workers:** run parallel workers on disjoint files, with one integrator (you) who builds. Give each worker the exact statement it must prove, the files it may touch, and the build command.
 - **Reduce, then discharge:** for a large theorem, first prove it from a short list of named inputs (`thm_foo_of_inputs`). Then prove each input from the theorem's hypotheses. Track the open inputs in `source/status.md`.
