@@ -6,6 +6,8 @@ Paste these into Claude Code. Replace `<...>`. Each prompt assumes `CLAUDE.md` i
 
 ## §1 Kick-off (first session)
 
+This runs everything at once: statements, graph, first theorem. To do it in three supervised stages (recommended the first time), use the prompts in [STEP-BY-STEP.md](../docs/STEP-BY-STEP.md), Steps 20, 21 and 22, instead.
+
 ```
 Read CLAUDE.md and follow it. Paper: source/<paperx>_work.tex (a copy of source/<paperx>_frozen.tex). Main theorems in order: <THEOREM LIST>.
 

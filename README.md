@@ -39,7 +39,7 @@ milestone ─────────► seal: no sorry, axiom check, kernel rep
 
 ## Read in this order
 
-**New here? Follow [docs/STEP-BY-STEP.md](docs/STEP-BY-STEP.md):** 27 numbered steps from an empty computer to your first verified theorem, with the exact command and the expected result for each. [docs/START-HERE.md](docs/START-HERE.md) gives the same process as a one-page overview.
+**New here? Follow [docs/STEP-BY-STEP.md](docs/STEP-BY-STEP.md):** 29 numbered steps from an empty computer to your first verified theorem, with the exact command and the expected result for each. [docs/START-HERE.md](docs/START-HERE.md) gives the same process as a one-page overview.
 
 | Step | Document | Time |
 |---|---|---|

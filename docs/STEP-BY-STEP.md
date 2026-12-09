@@ -212,9 +212,33 @@ ls .claude/skills
 
 ✅ `ls source` shows `paperx_frozen.tex` and `paperx_work.tex`.
 
-### Step 16. Fill in the standing rules (`CLAUDE.md`)
+### Step 16. Write the standing rules (`CLAUDE.md`)
 
-Open `CLAUDE.md` in a text editor and replace every `<...>`:
+**What it is.** `CLAUDE.md` is a plain-text file in the project folder. Claude Code reads it automatically at the start of **every** session, including after a crash or a restart. It holds the rules that let the agent run for hours without asking you anything:
+
+| Section of `CLAUDE.md` | What it tells the agent |
+|---|---|
+| Goal | which paper, which theorems, which assumptions are allowed |
+| Your own copy of the paper | work only on `source/paperx_work.tex`; fix wrong proof steps there yourself, and log each fix with a severity (MINOR / MAJOR / THEOREM) |
+| Faithfulness check | before freezing a Lean statement, a fresh auditor must confirm it matches the paper; never weaken a frozen statement |
+| Layers | the four libraries (general mathematics → model → proofs → frozen statements) and which may import which |
+| Workflow | statements first, then the dependency graph, then proofs bottom-up; build and check after each worker; commit after each green build |
+| Models | Opus as the main agent; Opus or Sonnet for workers; how many workers in parallel |
+| Sealing | the exact checks that turn "it builds" into "verified" |
+| Stop only at milestones | stop when a whole theorem is proved and write a report, not before |
+| Do not end your turn early | keep waiting for workers instead of stopping after a progress report |
+
+You do not write it from scratch: the template from Step 13 already contains all of this. You only fill in the parts specific to your paper.
+
+**Option 1: let Claude fill it in (recommended).** Start Claude Code in the project (`claude`, or `winpty claude` on Windows), then paste:
+
+```
+Read source/paperx_work.tex. Then fill in every <...> placeholder in CLAUDE.md and anchors.toml for this paper: project name, paper name, library prefix <your prefix>, the .tex file stem, the main theorems in order with their \label, the assumptions, and the kinds of general mathematics the proofs need (from the cited external results). Use 3 parallel workers. Delete the template comment block. Show me the filled-in Goal paragraph, theorem list and assumption list, and change nothing else in the files.
+```
+
+Check what it shows you, especially the **theorem list and its order**. Then type `/exit`.
+
+**Option 2: by hand.** Open `CLAUDE.md` in a text editor and replace every `<...>`:
 
 | Placeholder | Example |
 |---|---|
@@ -227,9 +251,11 @@ Open `CLAUDE.md` in a text editor and replace every `<...>`:
 | `<GENERAL LAYER>` | `martingale CLT, mixing inequalities, matrix concentration` |
 | `<3>` | `3` (parallel workers; use `2` to stretch your usage allowance) |
 
-Delete the comment block at the top. Save.
+Delete the comment block at the top and save. In `anchors.toml` set `source`, `frozen_source`, `toolchain`, `mathlib` and the four library names in `scan`, and delete the example `[[anchor]]` and `[[definition]]` entries (the agent adds the real ones).
 
-Do the same in `anchors.toml`: set `source`, `frozen_source`, `toolchain`, `mathlib` and the four library names in `scan`. Delete the example `[[anchor]]` and `[[definition]]` entries; the agent adds the real ones.
+**Theorem order.** Put first the theorem whose lemmas the others reuse (usually consistency or recovery). The agent proves the theorems in this order and stops after each one.
+
+More detail: [04-standing-rules.md](04-standing-rules.md).
 
 ### Step 17. Save everything in Git
 
@@ -271,22 +297,55 @@ Bash(python:*)
 
 ✅ The agent can now build, commit and run the checker without asking each time. Everything else still asks.
 
-### Step 20. Paste the kick-off prompt
+### Step 20. Freeze the Lean statements of your main theorems
 
-Open `../paper-to-lean/prompts/PROMPTS.md`, copy **§1 Kick-off**, replace the `<...>` (the same values as in Step 16), paste it into Claude Code and press Enter.
+Paste into Claude Code:
 
-✅ The agent says what it is going to do and starts. It will:
-1. write your model and assumptions in Lean;
-2. write the Lean statement of each main theorem and have a separate auditor check each one against your LaTeX;
-3. build the dependency graph of the paper beneath those statements;
-4. prove the first theorem, bottom-up.
+```
+Read CLAUDE.md and follow it. Phase 1: use lean-project-architecture to plan the modules of the four libraries, and write the model, the definitions and the assumptions of the paper in the Model library. Phase 2: write one anchor file per main theorem in the Anchor library (the exact statement, with `sorry` as the proof). Audit each one with a fresh lean-statement-audit subagent, record it in anchors.toml with its hash, and run scripts/check_anchors.py. Stop after Phase 2 and show me each main theorem's Lean statement next to the LaTeX statement.
+```
 
-### Step 21. Leave it running
+✅ After 1–3 hours it shows you each theorem in Lean next to your LaTeX. **Read them.** This is the one place where your judgement matters most: a proof of the wrong statement is worthless. If one is wrong, say what is wrong; the agent makes a corrected version and re-audits it.
+
+### Step 21. Build the dependency graph
+
+The dependency graph lists every result, definition, assumption, proof step and outside result the paper uses, and which uses which. The agent follows it from your theorems down to Mathlib. You do not draw it yourself: **Claude builds it with the `build-proof-dependency-graph` skill**, which was installed in Step 14. That skill comes with a checker script, `proof_depgraph.py`.
+
+Paste:
+
+```
+Use build-proof-dependency-graph, with the frozen anchors from anchors.toml as roots. If the skill's checker needs a frozen-anchor manifest in its own JSON format, generate source/frozen_manifest.json from anchors.toml. Copy the skill's DEPGRAPH.template.md and DEPGRAPH_COVERAGE.template.md to source/DEPGRAPH.md and source/DEPGRAPH_COVERAGE.md. Run all phases: specification, full inventory of source/paperx_work.tex, parallel extraction by slices, a single writer merging with EDGE evidence, independent reviews of every node, and one global adversarial review per theorem. Then run the skill's checker with --require-reviewed --require-complete-coverage --require-initial-lean-status --require-all-reachable, first with --write-dashboard and then with --check. Export source/depgraph.json with --json. Report node and edge counts, the closure size per theorem, the external results, the SOURCE_GAP nodes and the excluded items. Then stop.
+```
+
+✅ After 1–3 hours it reports the counts and the checker passes. You can run the checker yourself:
+```bash
+python .claude/skills/build-proof-dependency-graph/scripts/proof_depgraph.py --db source/DEPGRAPH.md --manifest source/DEPGRAPH_COVERAGE.md --source-root . --check
+```
+✅ No errors.
+
+**Spend 15 minutes on the report.** Look at:
+- **External results.** Each is either in Mathlib (cheap) or must be proved from scratch (expensive). A very deep one (a full CLT for dependent data, say) may deserve a decision now.
+- **`SOURCE_GAP` nodes.** Steps your paper uses but never proves. These are where corrections will come from.
+- **Excluded items.** Results that no main theorem uses are never checked. Add them as extra theorems if you want them checked.
+
+More detail, with an example graph: [06-dependency-graph.md](06-dependency-graph.md).
+
+### Step 22. Start proving
+
+Paste:
+
+```
+Continue per CLAUDE.md: prove the first theorem in the list, bottom-up through its closure in the dependency graph, with parallel workers, until its milestone. Do not stop before the milestone except as CLAUDE.md allows.
+```
+
+✅ The agent plans, starts workers ("Agent: …"), builds, commits. From here on it runs by itself until the theorem is finished.
+
+### Step 23. Leave it running
 
 - Leave the terminal window open. Do not type at the `>` prompt while it shows `Waiting for … background agents`.
 - Your computer must stay on and awake. On Windows: Settings → System → Power → Sleep: Never, while it runs.
 
-### Step 22. Check progress (from a second terminal)
+### Step 24. Check progress (from a second terminal)
 
 Open a **second** Git Bash or Terminal window:
 ```bash
@@ -297,7 +356,7 @@ ls source | grep milestone                              # finished theorems
 ```
 ✅ New commits appear every 5–30 minutes while it works.
 
-### Step 23. If it stops: what to type
+### Step 25. If it stops: what to type
 
 | You see | Type in Claude Code |
 |---|---|
@@ -306,7 +365,7 @@ ls source | grep milestone                              # finished theorems
 | you closed the window or restarted the computer | in the project folder: `claude --continue` (Windows: `winpty claude --continue`), then paste **PROMPTS.md §3** |
 | a question about a permission | read it; answer Yes for a normal build or check command, No for anything unexpected |
 
-### Step 24. When a theorem is finished (milestone)
+### Step 26. When a theorem is finished (milestone)
 
 The agent writes `source/milestone_<theorem>.md` and stops. Then:
 
@@ -327,7 +386,7 @@ The agent writes `source/milestone_<theorem>.md` and stops. Then:
 
 ## Part D — Bring the fixes into your real paper (15 minutes per milestone)
 
-### Step 25. Get the exact changes
+### Step 27. Get the exact changes
 
 1. Download the current version of your manuscript as `MANUSCRIPT.tex` into the project folder (Overleaf: Menu → Download → Source).
 2. Run:
@@ -336,7 +395,7 @@ The agent writes `source/milestone_<theorem>.md` and stops. Then:
    ```
 ✅ It prints, for example, `12 hunks: {'APPLY': 10, 'DONE': 2, 'MISSING': 0}` and writes `source/patch_hunks.md`.
 
-### Step 26. Apply them
+### Step 28. Apply them
 
 Open `source/patch_hunks.md`. For each **APPLY** item:
 - **Overleaf:** turn on Review → Track changes; press Ctrl+F; paste the FIND text; replace it with the REPLACE text.
@@ -349,7 +408,7 @@ Recompile. ✅ No errors.
 
 THEOREM and MAJOR patches: discuss with your co-authors first ([09-patches-back-to-paper.md](09-patches-back-to-paper.md#93-what-to-apply-and-what-to-discuss-first)).
 
-### Step 27. Repeat Parts C and D for each theorem
+### Step 29. Repeat Parts C and D for each theorem
 
 After the last milestone, see [10-after-verification.md](10-after-verification.md): statement upgrades, publishing the Lean project, and a DOI.
 
