@@ -61,6 +61,14 @@ When Claude Code shows `You've hit your 5-hour limit · resets 9:50am`:
 
 The handover is clean because each agent commits after every green build. The only thing lost is uncommitted work in progress, and the handover prompt tells the agent to check that first.
 
+### Start with the prompt already given
+
+An interactive agent waits for your first message. To start it working immediately, put the handover prompt in `.codex/handover.txt` (template: [`templates/handover.txt`](../templates/handover.txt)) and use [`scripts/go.sh`](../scripts/go.sh):
+```bash
+bash scripts/go.sh codex     # fresh Codex session, starts working at once
+bash scripts/go.sh claude    # continues the last Claude Code session, starts working at once
+```
+
 ## 13.3 Automatic relay
 
 [`scripts/relay.sh`](../scripts/relay.sh) does the switching for you. It runs the agents **one at a time**, in non-interactive mode:
