@@ -26,11 +26,12 @@ echo; echo "1. Files"
 mkdir -p scripts .codex/rules source
 cp "$KIT/scripts/relay.sh" scripts/relay.sh && ok "scripts/relay.sh"
 cp "$KIT/scripts/go.sh"    scripts/go.sh    && ok "scripts/go.sh"
+cp "$KIT/scripts/campaign.sh" scripts/campaign.sh && ok "scripts/campaign.sh"
 copy_new "$KIT/templates/AGENTS.md"                 AGENTS.md
 copy_new "$KIT/templates/handover.txt"              .codex/handover.txt
 copy_new "$KIT/templates/codex/config.toml"         .codex/config.toml
 copy_new "$KIT/templates/codex/rules/project.rules" ".codex/rules/$NAME.rules"
-copy_new "$KIT/templates/source/campaign_TEMPLATE.md" source/campaign_TEMPLATE.md
+for f in "$KIT"/templates/source/campaign_*.md; do copy_new "$f" "source/$(basename "$f")"; done
 if grep -q "Commands in relay mode" CLAUDE.md; then skip "relay-mode section in CLAUDE.md"
 else
   sed -n '/^## Commands in relay mode/,$p' "$KIT/templates/CLAUDE.md" >> CLAUDE.md && ok "appended relay-mode and campaign sections to CLAUDE.md"
@@ -64,7 +65,7 @@ if [ $FAIL = 0 ]; then
   echo "  interactive:  bash scripts/go.sh claude     (or: bash scripts/go.sh codex)"
   echo "  unattended:   bash scripts/relay.sh         (or: START_AGENT=codex bash scripts/relay.sh)"
   echo "  watch:        tail -f source/relay.log      (Ctrl+C to stop watching; the relay keeps running)"
-  echo "Then commit the new files:  git add AGENTS.md .codex scripts CLAUDE.md .gitignore source/campaign_TEMPLATE.md && git commit -m \"Add Codex and relay\""
+  echo "Then commit the new files:  git add AGENTS.md .codex scripts CLAUDE.md .gitignore source/campaign_*.md && git commit -m \"Add Codex and relay\""
 else
   echo "Fix the [!!] lines above and run this script again."
 fi

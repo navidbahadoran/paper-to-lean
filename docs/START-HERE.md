@@ -1,6 +1,6 @@
 # Start here: verifying your paper X, from zero
 
-This page is a one-page overview of the whole process. **To actually do it, follow [STEP-BY-STEP.md](STEP-BY-STEP.md)**, which gives every command in order. The numbered documents give the background.
+This page is a one-page overview of the whole process. **To actually do it, follow one of the two guides**, which give every command in order: [GUIDE-1-INTERACTIVE.md](GUIDE-1-INTERACTIVE.md) (one agent, you watch) or [GUIDE-2-RELAY.md](GUIDE-2-RELAY.md) (Claude Code and Codex unattended). [STEP-BY-STEP.md](STEP-BY-STEP.md) helps you choose. The numbered documents give the background.
 
 ## Do I need to clone this repository?
 

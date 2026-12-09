@@ -35,7 +35,7 @@ Yes. Leave the Claude Code window alone, and don't edit files inside the project
 Edit your **own** manuscript freely (Overleaf, say). Never edit `source/paperx_frozen.tex` or `source/paperx_work.tex`. At the next milestone you can bring your changes in with the rebase prompt (PROMPTS.md §7).
 
 **The agent changed my paper. Is that a problem?**
-It changes only its own copy, `source/paperx_work.tex`, and logs each change. Your manuscript changes only when you carry the patches over (Steps 27–28 of STEP-BY-STEP).
+It changes only its own copy, `source/paperx_work.tex`, and logs each change. Your manuscript changes only when you carry the patches over (Part D of either guide: [GUIDE-1-INTERACTIVE.md](GUIDE-1-INTERACTIVE.md), [GUIDE-2-RELAY.md](GUIDE-2-RELAY.md)).
 
 **What do MINOR, MAJOR and THEOREM mean?**
 - **MINOR:** a missing step, citation or constant inside a proof.

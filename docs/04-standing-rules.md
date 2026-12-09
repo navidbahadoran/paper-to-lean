@@ -2,7 +2,7 @@
 
 Claude Code reads `CLAUDE.md` in the project root at the start of every session, including after a crash, a usage-limit reset or a `--continue`. Rules written there survive everything; instructions given only in chat do not. **This file is what makes a multi-day unattended run work.**
 
-Start from [`templates/CLAUDE.md`](../templates/CLAUDE.md) and replace every `<...>`. You can ask Claude to do it: it reads your `.tex` and fills in the theorem list, the assumptions and the general-layer topics. See [STEP-BY-STEP.md, Step 16](STEP-BY-STEP.md#step-16-write-the-standing-rules-claudemd) for the prompt and a table of placeholders with examples. Check the theorem list and its order yourself.
+Start from [`templates/CLAUDE.md`](../templates/CLAUDE.md) and replace every `<...>`. You can ask Claude to do it: it reads your `.tex` and fills in the theorem list, the assumptions and the general-layer topics. See [GUIDE-1-INTERACTIVE.md, Step 15](GUIDE-1-INTERACTIVE.md#step-15-write-the-standing-rules-claudemd) for the prompt and a table of placeholders with examples. Check the theorem list and its order yourself.
 
 ## What each section does, and why it is there
 

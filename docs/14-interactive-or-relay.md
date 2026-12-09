@@ -2,6 +2,8 @@
 
 *As of December 2026. Command-line flags change; check `claude --help` and `codex --help`.*
 
+**Step-by-step guides:** [GUIDE-1-INTERACTIVE.md](GUIDE-1-INTERACTIVE.md) and [GUIDE-2-RELAY.md](GUIDE-2-RELAY.md). This page is the background.
+
 Both modes use the same project files (`CLAUDE.md`, `AGENTS.md`, `source/status.md`, git). You can switch between them at any time, but **only one agent may work in the folder at a time**.
 
 | | Interactive | Relay (non-interactive) |
@@ -21,7 +23,7 @@ From the project folder, after installing Codex (`npm install -g @openai/codex`)
 bash ../paper-to-lean/scripts/setup_relay.sh
 ```
 
-It copies `scripts/relay.sh`, `scripts/go.sh`, `AGENTS.md`, `.codex/config.toml`, `.codex/rules/<project>.rules`, `.codex/handover.txt` and `source/campaign_TEMPLATE.md`, appends the relay-mode sections to `CLAUDE.md`, installs the skills for Codex, and checks that both agents answer. Safe to re-run. Exact steps with expected output: [STEP-BY-STEP Part E](STEP-BY-STEP.md#part-e--optional-add-codex-and-let-it-run-unattended-the-relay-about-30-minutes).
+It copies `scripts/relay.sh`, `scripts/go.sh`, `AGENTS.md`, `.codex/config.toml`, `.codex/rules/<project>.rules`, `.codex/handover.txt` and `source/campaign_*.md` (ready-made campaigns), `scripts/campaign.sh`, appends the relay-mode sections to `CLAUDE.md`, installs the skills for Codex, and checks that both agents answer. Safe to re-run. Exact steps with expected output: [GUIDE-2-RELAY.md, Step 17](GUIDE-2-RELAY.md#step-17-add-codex-and-the-relay-one-command).
 
 Manual equivalent (`$K` = this repo):
 
@@ -82,11 +84,8 @@ Ctrl+C in the relay window. The handover prompt makes the next agent salvage unc
 
 The relay always sends the same handover prompt, so you change the task **on disk**, not in the prompt:
 
-1. Copy `templates/source/campaign_TEMPLATE.md` to `source/campaign_<name>.md` and fill it in (what changed, tasks in order, which milestone file ends it).
-2. Put a pointer at the top of `source/status.md`:
-   ```
-   > **CURRENT CAMPAIGN: see source/campaign_<name>.md**. This supersedes any "next step" below.
-   ```
+1. Copy a ready-made campaign (`source/campaign_statements.md`, `campaign_depgraph.md`, `campaign_theorem.md`, `campaign_rebase.md`) or `campaign_TEMPLATE.md` to `source/campaign_<name>.md` and fill it in.
+2. `bash scripts/campaign.sh <name>` (it writes the pointer at the top of `source/status.md`, and refuses if a `<…>` placeholder is left).
 3. Start the relay. It stops when the campaign's `milestone_<name>.md` appears; restart it for the next campaign.
 
 Example: after the author revises the paper, a *rebase* campaign. The new snapshot replaces `source/<paper>_frozen.tex`; the agent remaps the anchors to the new labels, proves a bridge lemma (new assumptions ⇒ the hypotheses the sealed proofs used), adds versioned anchors (`thm_x_v2`) as corollaries of the sealed theorems, and writes a patch instead of weakening any statement that does not follow.
