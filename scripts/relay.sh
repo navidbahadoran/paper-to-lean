@@ -17,14 +17,16 @@ LOG="source/relay.log"
 
 # Non-interactive commands. The prompt is passed as the last argument.
 # Claude Code: print mode, continue the most recent session in this folder.
-CLAUDE_CMD=(claude -p --continue --allowedTools "Read" "Edit" "Write" "Glob" "Grep" "Task" "TodoWrite" \
+CLAUDE_CMD=(claude -p --continue --model opus --allowedTools "Read" "Edit" "Write" "Glob" "Grep" "Task" "TodoWrite" \
   "Bash(lake:*)" "Bash(git:*)" "Bash(python:*)" "Bash(python3:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" \
-  "Bash(tail:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(sed:*)" "Bash(wc:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(mv:*)")
+  "Bash(tail:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(sed:*)" "Bash(wc:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(mv:*)" "--")
 # Codex: non-interactive exec with workspace write access.
 CODEX_CMD=(codex exec)   # approvals and sandbox come from the project .codex/config.toml
 
 HANDOVER_PROMPT='Handover per CLAUDE.md (Codex: per AGENTS.md). Read source/status.md, git log --oneline -15 and git status. Uncommitted files are interrupted work from the previous agent: keep what builds, discard broken partial files, commit. Then continue the current campaign toward its milestone with at most 2 parallel workers. Tag commits with "(agent: AGENT)". Before you stop for any reason, commit everything that builds and update source/status.md.'
 
+# Output that means the command itself is broken (bad flags, not logged in): stop instead of looping.
+FATAL_PATTERN='was read as a value of|stopped before granting tools|unknown option|unexpected argument|Please run /login|not logged in'
 LIMIT_PATTERN='usage limit|rate_limit|rate limit exceeded|hit your [0-9a-z-]* *limit|HTTP 429|status 429|Too Many Requests|quota exceeded'
 
 # ----------------------------------------------------------------------------- helpers
@@ -36,9 +38,9 @@ run_agent() {  # $1 = agent; prints output to a temp file, returns its path
   local agent="$1" out; out=$(mktemp)
   local prompt="${HANDOVER_PROMPT//AGENT/$agent}"
   if [ "$agent" = claude ]; then
-    "${CLAUDE_CMD[@]}" "$prompt" >"$out" 2>&1
+    "${CLAUDE_CMD[@]}" "$prompt" </dev/null >"$out" 2>&1
   else
-    "${CODEX_CMD[@]}" "$prompt" >"$out" 2>&1
+    "${CODEX_CMD[@]}" "$prompt" </dev/null >"$out" 2>&1
   fi
   echo "$out"
 }
@@ -59,6 +61,9 @@ for ((run = 1; run <= MAX_RUNS; run++)); do
   out=$(run_agent "$agent")
   tail -n 5 "$out" >>"$LOG"
 
+  if grep -Eiq "$FATAL_PATTERN" "$out"; then
+    log "$agent could not start (see the lines above): stopping the relay"; rm -f "$out"; exit 1
+  fi
   if grep -Eiq "$LIMIT_PATTERN" "$out"; then
     log "$agent hit its usage limit"
     if [ "$agent" = claude ]; then limited_claude=1; else limited_codex=1; fi
