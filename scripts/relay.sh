@@ -61,6 +61,7 @@ for ((run = 1; run <= MAX_RUNS; run++)); do
   out=$(run_agent "$agent")
   tail -n 5 "$out" >>"$LOG"
 
+  if [ "$(milestones)" -gt "$start_count" ]; then log "new milestone written: stopping"; rm -f "$out"; exit 0; fi
   if grep -Eiq "$FATAL_PATTERN" "$out"; then
     log "$agent could not start (see the lines above): stopping the relay"; rm -f "$out"; exit 1
   fi
