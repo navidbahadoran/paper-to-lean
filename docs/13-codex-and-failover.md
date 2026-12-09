@@ -31,7 +31,12 @@ So any agent that reads the rules and the status can pick up where the other sto
    ls .agents/skills
    ```
 3. **Give Codex the standing rules.** Codex reads `AGENTS.md` in the project root. Copy [`templates/AGENTS.md`](../templates/AGENTS.md) into the project. It tells Codex to follow `CLAUDE.md`, so there is only one rulebook to maintain, and it adds the few Codex-specific points.
-4. **Pick the model.** Use the strongest reasoning model your OpenAI plan offers for the orchestrator. Set it in `~/.codex/config.toml` or with `codex -m <model>`.
+4. **Pick the model, for this project only.** Create `.codex/config.toml` in the project folder (Codex reads it only for trusted projects, and it overrides `~/.codex/config.toml`):
+   ```toml
+   model = "gpt-6.2-sol"            # the everyday strong model; Astra is the top tier
+   model_reasoning_effort = "high"  # proofs need it; use "medium" to stretch the allowance
+   ```
+   Restart Codex to pick it up; its header shows the model. Inside a session, `/model` changes it temporarily.
 5. **Permissions.** Codex runs commands in a sandbox. For unattended work in the project folder, use its workspace-write mode without per-command approval (`--full-auto` in current versions). Lake needs network access once, for `lake exe cache get`; do that yourself before handing over.
 
 ## 13.2 Manual switching (simplest)
