@@ -6,6 +6,13 @@
 
 It was developed while verifying an econometrics paper (high-dimensional dynamic panels: about 6,500 lines of LaTeX, five main theorems, roughly 40 supporting lemmas) and is written so you can repeat it for **any paper X**.
 
+**Start here — pick one:**
+
+- 🧑‍💻 **Work with one agent** (Claude Code *or* Codex), giving it prompts and checking in → **[Interactive guide](docs/GUIDE-1-INTERACTIVE.md)**
+- 🔁 **Let Claude Code and Codex run unattended**, taking turns when one hits its usage limit → **[Relay guide](docs/GUIDE-2-RELAY.md)**
+
+Each guide goes from an empty computer to a verified theorem, one command at a time. Not sure? Start with the interactive guide; the same project can switch to the relay later. [Compare the two](#two-ways-to-run-it).
+
 ## What it does
 
 1. **Freezes the statements.** Each main theorem of your paper is written as a Lean statement, checked against your LaTeX by an independent agent, and locked (hashed). You read and approve these few statements: this is the one place your judgment is essential.
