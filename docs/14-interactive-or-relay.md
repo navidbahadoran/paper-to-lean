@@ -15,10 +15,18 @@ Both modes use the same project files (`CLAUDE.md`, `AGENTS.md`, `source/status.
 
 ## 14.1 One-time setup for both modes
 
-From the project root (`$P` = your project, `$K` = this repo):
+From the project folder, after installing Codex (`npm install -g @openai/codex`) and opening it once there to log in and trust the folder:
 
 ```bash
-cp $K/templates/CLAUDE.md $K/templates/AGENTS.md .
+bash ../paper-to-lean/scripts/setup_relay.sh
+```
+
+It copies `scripts/relay.sh`, `scripts/go.sh`, `AGENTS.md`, `.codex/config.toml`, `.codex/rules/<project>.rules`, `.codex/handover.txt` and `source/campaign_TEMPLATE.md`, appends the relay-mode sections to `CLAUDE.md`, installs the skills for Codex, and checks that both agents answer. Safe to re-run. Exact steps with expected output: [STEP-BY-STEP Part E](STEP-BY-STEP.md#part-e--optional-add-codex-and-let-it-run-unattended-the-relay-about-30-minutes).
+
+Manual equivalent (`$K` = this repo):
+
+```bash
+cp $K/templates/AGENTS.md .
 mkdir -p .codex/rules scripts
 cp $K/templates/codex/config.toml        .codex/config.toml
 cp $K/templates/codex/rules/project.rules .codex/rules/<project>.rules
@@ -27,7 +35,7 @@ cp $K/scripts/relay.sh $K/scripts/go.sh  scripts/
 lake exe cache get        # needs network once; agents run without it
 ```
 
-Trust the folder in Codex once (run `codex` there and accept). Check both agents start:
+Check both agents start:
 
 ```bash
 claude -p "say ok" </dev/null

@@ -60,10 +60,11 @@ Full commands and checks for each step: **[docs/STEP-BY-STEP.md](docs/STEP-BY-ST
 | **B. Create the project for paper X** | 9 `lake new` · 10 pin Mathlib · 11 download Mathlib · 12 create the four libraries · 13 copy templates and scripts · 14 install the skills · 15 put the paper in (frozen + working copy) · 16 write `CLAUDE.md` (Claude can fill it in) · 17 first commit |
 | **C. Run the agent** | 18 start Claude Code, `/model opus` · 19 permissions · 20 freeze the theorem statements (you review them) · 21 build the dependency graph (skill + checker) · 22 start proving · 23 leave it running · 24 check progress · 25 what to type if it stops · 26 read the milestone report |
 | **D. Bring fixes into your paper** | 27 get exact FIND/REPLACE pairs · 28 apply them · 29 repeat C–D for each theorem |
+| **E. Optional: Codex + unattended relay** | 30 install Codex · 31 trust the project · 32 `bash ../paper-to-lean/scripts/setup_relay.sh` (one command) · 33 choose interactive or relay · 34 watch the log · 35 when it stops · 36 give it the next task |
 
 ## Read in this order
 
-**New here? Follow [docs/STEP-BY-STEP.md](docs/STEP-BY-STEP.md):** 29 numbered steps from an empty computer to your first verified theorem, with the exact command and the expected result for each. [docs/START-HERE.md](docs/START-HERE.md) gives the same process as a one-page overview.
+**New here? Follow [docs/STEP-BY-STEP.md](docs/STEP-BY-STEP.md):** 29 numbered steps from an empty computer to your first verified theorem (plus Part E, steps 30–36, to add Codex and run unattended), with the exact command and the expected result for each. [docs/START-HERE.md](docs/START-HERE.md) gives the same process as a one-page overview.
 
 | Step | Document | Time |
 |---|---|---|
@@ -84,6 +85,19 @@ Full commands and checks for each step: **[docs/STEP-BY-STEP.md](docs/STEP-BY-ST
 | 14 | [docs/14-interactive-or-relay.md](docs/14-interactive-or-relay.md): run the agents interactively or as an unattended relay; give the relay a new campaign; read its log | 15 min |
 
 Templates you copy into your project are in [`templates/`](templates/), helper scripts in [`scripts/`](scripts/), and ready-to-paste prompts in [`prompts/PROMPTS.md`](prompts/PROMPTS.md).
+
+## Run it unattended: Claude Code + Codex relay
+
+Once your project works with Claude Code (Parts A–C), one command adds OpenAI Codex and the **relay**, which runs the two agents in turn, switches when one hits its usage limit, and stops when the theorem is finished:
+
+```bash
+cd ~/programming/paperxlean                       # your project
+bash ../paper-to-lean/scripts/setup_relay.sh      # copies relay.sh, go.sh, AGENTS.md, .codex/ settings; checks both agents
+bash scripts/relay.sh                             # unattended  (START_AGENT=codex ... to start with Codex)
+bash scripts/go.sh claude                         # or interactive, with the handover prompt already given
+```
+
+Step-by-step with checks: [STEP-BY-STEP Part E](docs/STEP-BY-STEP.md#part-e--optional-add-codex-and-let-it-run-unattended-the-relay-about-30-minutes). Background: [docs/14-interactive-or-relay.md](docs/14-interactive-or-relay.md).
 
 ## Quick start (if you already have Lean, Claude Code and the skills)
 

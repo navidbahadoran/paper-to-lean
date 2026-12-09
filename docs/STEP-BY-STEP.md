@@ -414,6 +414,106 @@ After the last milestone, see [10-after-verification.md](10-after-verification.m
 
 ---
 
+## Part E — Optional: add Codex and let it run unattended (the relay, about 30 minutes)
+
+Without this part you run one agent (Claude Code) and restart it yourself when it hits its usage limit. With it, a script called the **relay** runs Claude Code and OpenAI Codex in turn, switches to the other one when one hits its limit, and stops by itself when the theorem is finished. You can still run either agent by hand whenever you want (*interactive mode*). Background: [14-interactive-or-relay.md](14-interactive-or-relay.md).
+
+### Step 30. Install Codex and log in (once per computer)
+
+You need a ChatGPT or OpenAI plan that includes Codex.
+```bash
+npm install -g @openai/codex
+codex --version
+```
+✅ It prints a version number.
+
+### Step 31. Open Codex once in the project and trust it
+
+```bash
+cd /d/Programming/paperxlean       # macOS/Linux: cd ~/programming/paperxlean
+codex
+```
+Log in when asked. When Codex asks whether to **trust this folder**, choose **Yes** (Codex reads the project settings only in trusted folders). Then type `/exit`.
+
+### Step 32. Run the setup script (one command)
+
+Still in the project folder:
+```bash
+bash ../paper-to-lean/scripts/setup_relay.sh
+```
+It copies everything the relay needs into your project and checks both agents:
+
+| File it adds | What it is for |
+|---|---|
+| `scripts/relay.sh` | the relay itself |
+| `scripts/go.sh` | starts one agent by hand with the handover prompt already typed |
+| `AGENTS.md` | Codex's rules: "follow `CLAUDE.md`", tag commits, plain commands |
+| `.codex/config.toml` | Codex model, never stop to ask, stay inside the project sandbox |
+| `.codex/rules/paperxlean.rules` | commands Codex may run without asking: git (no push), lake, the anchor checker |
+| `.codex/handover.txt` | the prompt `go.sh` gives the agent |
+| `source/campaign_TEMPLATE.md` | template for giving the relay a new task (Step 36) |
+| two sections at the end of `CLAUDE.md` | "one plain command per call" for unattended runs, and the campaign pointer |
+
+✅ It ends with `Done. Next:` and every line before it is `[ok]` or `[kept]`. If a line shows `[!!]`, it says what to do; fix it and run the script again (it is safe to re-run).
+
+Then save the new files:
+```bash
+git add AGENTS.md .codex scripts CLAUDE.md .gitignore source/campaign_TEMPLATE.md
+git commit -m "Add Codex and relay"
+```
+
+### Step 33. Choose the mode
+
+| I want to… | Command (in the project folder) |
+|---|---|
+| work with Claude Code and watch it | `bash scripts/go.sh claude` |
+| work with Codex and watch it | `bash scripts/go.sh codex` |
+| leave it running, starting with Claude | `bash scripts/relay.sh` |
+| leave it running, starting with Codex | `START_AGENT=codex bash scripts/relay.sh` |
+
+**Only one at a time.** Before starting the relay, close every Claude Code and Codex window that is open in this folder. Before working by hand, stop the relay (Ctrl+C in its window).
+
+### Step 34. Watch the relay (from a second window)
+
+```bash
+cd /d/Programming/paperxlean
+tail -f source/relay.log
+```
+✅ You see `relay start: agent=claude, milestones=0`, then `run 1: claude`, and every few minutes the last lines the agent wrote. When an agent hits its limit: `claude hit its usage limit`, then `run N: codex`.
+
+`tail -f` keeps watching forever, **even after the relay has stopped**. Press **Ctrl+C** to get the prompt back; this does not stop the relay. For a one-off look: `tail -n 30 source/relay.log`. Progress as in Step 24 (`git log`, `source/status.md`).
+
+### Step 35. When the relay stops
+
+The last line of `source/relay.log` tells you why:
+
+| Last line | What to do |
+|---|---|
+| `new milestone written: stopping` | the theorem is finished: go to Step 26 |
+| `source/blocker.md exists: stopping for the author` | read `source/blocker.md`, write your answer in `source/decisions.md`, delete `blocker.md`, start the relay again |
+| `both agents limited: sleeping 1800s` | nothing; it waits and continues by itself |
+| `claude could not start` / `codex could not start` | the lines above it say why (login expired, wrong option). Run `claude` or `codex` by hand once, fix it, start the relay again |
+| no new line for hours, relay window still open | an agent may be stuck: Ctrl+C, then start the relay again (it salvages committed work) |
+
+### Step 36. Give the relay its next task
+
+The relay always gives the agent the same short instruction: "read `source/status.md` and continue the campaign". So you set the task **in a file**, not in the command:
+
+1. Copy the template and fill it in:
+   ```bash
+   cp source/campaign_TEMPLATE.md source/campaign_theorem4.md
+   ```
+   Write what to do, in order, and which `source/milestone_<name>.md` ends it.
+2. Add this line at the very top of `source/status.md`:
+   ```
+   > **CURRENT CAMPAIGN: see source/campaign_theorem4.md**. This supersedes any "next step" below.
+   ```
+3. Start the relay (Step 33). It stops when that milestone file appears.
+
+Typical campaigns: the next theorem; or, after you revise the paper, a *rebase*: put the new `.tex` in `source/`, and ask the agent to remap the anchors to the new labels, prove a bridge lemma from the new assumptions to the old ones, and restate the finished theorems as corollaries ([14-interactive-or-relay.md §14.4](14-interactive-or-relay.md#144-giving-the-relay-a-new-task-a-campaign)).
+
+---
+
 ## Where to read more
 
 | Topic | Document |
@@ -430,3 +530,5 @@ After the last milestone, see [10-after-verification.md](10-after-verification.m
 | patches | [09-patches-back-to-paper.md](09-patches-back-to-paper.md) |
 | after verification | [10-after-verification.md](10-after-verification.md) |
 | problems | [11-troubleshooting.md](11-troubleshooting.md) |
+| Codex, manual switching | [13-codex-and-failover.md](13-codex-and-failover.md) |
+| interactive vs relay, campaigns, the relay log | [14-interactive-or-relay.md](14-interactive-or-relay.md) |
