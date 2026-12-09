@@ -9,7 +9,7 @@
 set -u
 
 # ----------------------------------------------------------------------------- settings
-START_AGENT="claude"          # claude | codex
+START_AGENT="${START_AGENT:-claude}"   # claude | codex  (override: START_AGENT=codex bash scripts/relay.sh)
 SLEEP_BOTH_LIMITED=1800       # seconds to wait when both agents are rate-limited
 SLEEP_BETWEEN_RUNS=20         # seconds between runs
 MAX_RUNS=200                  # safety cap
@@ -17,7 +17,9 @@ LOG="source/relay.log"
 
 # Non-interactive commands. The prompt is passed as the last argument.
 # Claude Code: print mode, continue the most recent session in this folder.
-CLAUDE_CMD=(claude -p --continue --allowedTools "Bash(lake:*)" "Bash(git:*)" "Bash(python:*)" "Bash(python3:*)" "Read" "Edit" "Write")
+CLAUDE_CMD=(claude -p --continue --allowedTools "Read" "Edit" "Write" "Glob" "Grep" "Task" "TodoWrite" \
+  "Bash(lake:*)" "Bash(git:*)" "Bash(python:*)" "Bash(python3:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" \
+  "Bash(tail:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(sed:*)" "Bash(wc:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(mv:*)")
 # Codex: non-interactive exec with workspace write access.
 CODEX_CMD=(codex exec --full-auto)
 
