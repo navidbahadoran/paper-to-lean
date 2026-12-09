@@ -37,6 +37,30 @@ milestone ─────────► seal: no sorry, axiom check, kernel rep
    ▼  (human) carry patches back into the paper, decide on statement changes, next theorem
 ```
 
+## Before you start
+
+| You need | Notes |
+|---|---|
+| a paper whose main results are theorems with proofs, as **one `.tex` file** with `\label`s | appendices included; simulations and remarks are not verified |
+| a computer with **~10 GB free disk, 16 GB+ RAM**, that can stay awake for hours | Windows (Git Bash), macOS or Linux |
+| a **paid Claude plan with high usage** (Max recommended) | long runs hit rolling usage limits; nothing is lost, you resume after the reset |
+| **half a day** for setup, then **3–12 h of agent time per theorem** | plus 15–60 min of your time at each milestone |
+| **no Lean experience** | but you must read each main theorem's Lean *statement* (short); see [FAQ: reading a Lean statement](docs/12-faq.md#reading-a-lean-statement) |
+| your **co-authors' agreement** | before changing the manuscript or publishing the Lean project; check your journal's AI-disclosure policy |
+
+Your paper's text is processed by Claude (Anthropic's servers). Keep the Lean repository private until publication. More in the [FAQ](docs/12-faq.md).
+
+## The steps at a glance
+
+Full commands and checks for each step: **[docs/STEP-BY-STEP.md](docs/STEP-BY-STEP.md)**.
+
+| Part | Steps |
+|---|---|
+| **A. Set up your computer (once)** | 1 create a ROOT folder · 2 Git · 3 Python 3.11+ · 4 Node.js · 5 Lean (elan) · 6 Claude Code · 7 plan and login · 8 clone this toolkit and the skills |
+| **B. Create the project for paper X** | 9 `lake new` · 10 pin Mathlib · 11 download Mathlib · 12 create the four libraries · 13 copy templates and scripts · 14 install the skills · 15 put the paper in (frozen + working copy) · 16 write `CLAUDE.md` (Claude can fill it in) · 17 first commit |
+| **C. Run the agent** | 18 start Claude Code, `/model opus` · 19 permissions · 20 freeze the theorem statements (you review them) · 21 build the dependency graph (skill + checker) · 22 start proving · 23 leave it running · 24 check progress · 25 what to type if it stops · 26 read the milestone report |
+| **D. Bring fixes into your paper** | 27 get exact FIND/REPLACE pairs · 28 apply them · 29 repeat C–D for each theorem |
+
 ## Read in this order
 
 **New here? Follow [docs/STEP-BY-STEP.md](docs/STEP-BY-STEP.md):** 29 numbered steps from an empty computer to your first verified theorem, with the exact command and the expected result for each. [docs/START-HERE.md](docs/START-HERE.md) gives the same process as a one-page overview.
@@ -55,6 +79,7 @@ milestone ─────────► seal: no sorry, axiom check, kernel rep
 | 9 | [docs/09-patches-back-to-paper.md](docs/09-patches-back-to-paper.md): carry fixes into your real manuscript | 15 min per batch |
 | 10 | [docs/10-after-verification.md](docs/10-after-verification.md): add-ons, statement upgrades, publishing, archiving | — |
 | 11 | [docs/11-troubleshooting.md](docs/11-troubleshooting.md): what goes wrong and how to fix it | — |
+| 12 | [docs/12-faq.md](docs/12-faq.md): costs, hardware, privacy, co-authors, reading a Lean statement | 10 min |
 
 Templates you copy into your project are in [`templates/`](templates/), helper scripts in [`scripts/`](scripts/), and ready-to-paste prompts in [`prompts/PROMPTS.md`](prompts/PROMPTS.md).
 
