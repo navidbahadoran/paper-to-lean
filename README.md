@@ -2,13 +2,32 @@
 
 > **As of December 2026.** Tool versions, install commands, model names and plan limits change. Where a command below fails, check the linked official page. The workflow itself does not depend on them.
 
-A practical, end-to-end workflow for **machine-checking every theorem of a mathematical paper in Lean 4**, run largely autonomously by an AI coding agent (Claude Code), with a human only at milestones.
+**paper-to-lean** is a step-by-step workflow for **machine-checking the theorems of your own mathematical paper in Lean 4**, with AI coding agents (Claude Code and/or OpenAI Codex) doing the formalization and you stepping in only at milestones. You do not need to know Lean.
 
-It was developed while verifying the theorems of an econometrics paper (high-dimensional dynamic panels, about 6,500 lines of LaTeX, five main theorems and roughly 40 supporting lemmas) and is written so you can repeat it for **any paper X**.
+It was developed while verifying an econometrics paper (high-dimensional dynamic panels: about 6,500 lines of LaTeX, five main theorems, roughly 40 supporting lemmas) and is written so you can repeat it for **any paper X**.
+
+## What it does
+
+1. **Freezes the statements.** Each main theorem of your paper is written as a Lean statement, checked against your LaTeX by an independent agent, and locked (hashed). You read and approve these few statements: this is the one place your judgment is essential.
+2. **Maps the paper.** It builds a dependency graph of everything those theorems rest on: lemmas, definitions, assumptions, proof steps and cited outside results.
+3. **Proves bottom-up, autonomously.** An orchestrating agent and parallel workers prove the graph from general tools up to each theorem. When a step of your proof is wrong or incomplete, the agent fixes it on its own copy of the paper and logs a patch (MINOR / MAJOR / THEOREM), instead of stopping to ask you.
+4. **Seals each theorem.** No `sorry`, only the three standard axioms, a full kernel replay and an independent audit, then a milestone report.
+5. **Brings the fixes back.** You get exact FIND/REPLACE patches to carry into your real manuscript (for example in Overleaf, with track changes).
 
 > **What "verified" means here.** Each main theorem of paper X has a Lean statement that an independent auditor has checked against the LaTeX. Lean's kernel has checked a proof that uses only the three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`. A reader only needs to read the *statements* (a few hundred lines). Lean checks the tens of thousands of lines of proof.
 
----
+## Two ways to run it
+
+| | **Path 1 — Interactive** | **Path 2 — Unattended relay** |
+|---|---|---|
+| In one sentence | you run **one agent** (Claude Code **or** Codex), give it prompts and check in while it works | a script runs **Claude Code and Codex in turn** without you; when one hits its usage limit the other continues |
+| You give it work by | pasting prompts ([PROMPTS.md](prompts/PROMPTS.md)) | `bash scripts/campaign.sh <stage>` then `bash scripts/relay.sh` |
+| You are needed | while it runs (questions, usage limits) | only at milestones, to read the report |
+| Plans | one | both |
+| Best for | your first paper; following the work closely | long proof campaigns while you are away |
+| **Full guide, from an empty computer to a verified theorem** | **[docs/GUIDE-1-INTERACTIVE.md](docs/GUIDE-1-INTERACTIVE.md)** | **[docs/GUIDE-2-RELAY.md](docs/GUIDE-2-RELAY.md)** |
+
+Both guides have the same four parts: **A** set up your computer (once) · **B** create the project for paper X · **C** run the agent(s): freeze the statements, build the dependency graph, prove each theorem · **D** bring the fixes into your paper. You can start with Path 1 and switch the same project to Path 2 later. Help choosing: [docs/STEP-BY-STEP.md](docs/STEP-BY-STEP.md).
 
 ## What you get at the end
 
@@ -43,27 +62,23 @@ milestone ─────────► seal: no sorry, axiom check, kernel rep
 |---|---|
 | a paper whose main results are theorems with proofs, as **one `.tex` file** with `\label`s | appendices included; simulations and remarks are not verified |
 | a computer with **~10 GB free disk, 16 GB+ RAM**, that can stay awake for hours | Windows (Git Bash), macOS or Linux |
-| a **paid Claude plan with high usage** (Max recommended) | long runs hit rolling usage limits; nothing is lost, you resume after the reset |
+| a **paid plan for your agent**: Claude (Max recommended) for Claude Code, or ChatGPT/OpenAI with Codex; **both** for the relay | long runs hit rolling usage limits; nothing is lost: you resume after the reset, or the relay switches agents |
 | **half a day** for setup, then **3–12 h of agent time per theorem** | plus 15–60 min of your time at each milestone |
 | **no Lean experience** | but you must read each main theorem's Lean *statement* (short); see [FAQ: reading a Lean statement](docs/12-faq.md#reading-a-lean-statement) |
 | your **co-authors' agreement** | before changing the manuscript or publishing the Lean project; check your journal's AI-disclosure policy |
 
-Your paper's text is processed by Claude (Anthropic's servers). Keep the Lean repository private until publication. More in the [FAQ](docs/12-faq.md).
+Your paper's text is processed by the agent's provider (Anthropic for Claude Code, OpenAI for Codex). Keep the Lean repository private until publication. More in the [FAQ](docs/12-faq.md).
 
-## Choose your path
+## What is in this repository
 
-| | Path 1 — Interactive | Path 2 — Unattended relay |
-|---|---|---|
-| Guide (from an empty computer to a verified theorem) | **[docs/GUIDE-1-INTERACTIVE.md](docs/GUIDE-1-INTERACTIVE.md)** | **[docs/GUIDE-2-RELAY.md](docs/GUIDE-2-RELAY.md)** |
-| Agents | one: Claude Code **or** OpenAI Codex | both, one after the other, switching at usage limits |
-| You give it work by | pasting prompts | `bash scripts/campaign.sh <stage>` + `bash scripts/relay.sh` |
-| You are needed | while it runs (questions, limits) | only at milestones |
+| Folder | Contents |
+|---|---|
+| [`docs/`](docs/) | the two guides, a one-page overview ([START-HERE](docs/START-HERE.md)), and background documents 00–14 (below) |
+| [`templates/`](templates/) | files you copy into your project: `CLAUDE.md` (the agents' standing rules), `AGENTS.md` (Codex), `.codex` settings, `anchors.toml`, `lakefile.toml`, status/patch-log/milestone templates and ready-made campaigns |
+| [`scripts/`](scripts/) | `check_anchors.py` (frozen-statement checker), `texlabels.py`, `patch_hunks.py` (patches → FIND/REPLACE for your manuscript), `relay.sh`, `go.sh`, `campaign.sh`, `setup_relay.sh` |
+| [`prompts/PROMPTS.md`](prompts/PROMPTS.md) | ready-to-paste prompts for interactive runs: kick-off, resume, usage limits, next milestone, corrections, rebase onto a revised paper, handover |
 
-Both guides have the same four parts: **A** set up your computer (once) · **B** create the project for paper X · **C** run the agent(s): freeze the statements, build the dependency graph, prove a theorem · **D** bring the fixes into your paper, then the next theorem. Not sure which? [docs/STEP-BY-STEP.md](docs/STEP-BY-STEP.md) compares them; start with Path 1 the first time.
-
-## Read in this order
-
-**New here? Pick a path above and follow its guide step by step.** [docs/START-HERE.md](docs/START-HERE.md) gives the same process as a one-page overview.
+## Background documents
 
 | Step | Document | Time |
 |---|---|---|
@@ -83,9 +98,7 @@ Both guides have the same four parts: **A** set up your computer (once) · **B**
 | 13 | [docs/13-codex-and-failover.md](docs/13-codex-and-failover.md): use OpenAI Codex too; switch agents when one hits its limit (manual or `scripts/relay.sh`) | 30 min setup |
 | 14 | [docs/14-interactive-or-relay.md](docs/14-interactive-or-relay.md): run the agents interactively or as an unattended relay; give the relay a new campaign; read its log | 15 min |
 
-Templates you copy into your project are in [`templates/`](templates/), helper scripts in [`scripts/`](scripts/), and ready-to-paste prompts in [`prompts/PROMPTS.md`](prompts/PROMPTS.md).
-
-## Quick start (if you already have Lean, Claude Code and the skills)
+## Quick start (if you already have Lean, an agent and the skills)
 
 ```bash
 cd ~/programming                                  # wherever you keep projects
@@ -105,6 +118,12 @@ cp ../paper-to-lean/templates/CLAUDE.md .
 python3 ../LeanAutoformalizationSkills/scripts/install_skills.py --agent claude --project .
 git init && git add -A && git commit -m "Initial project for paper X"
 claude                                            # then /model opus, then paste prompts/PROMPTS.md §1
+```
+
+Unattended instead (Claude Code and Codex installed and logged in):
+```bash
+bash ../paper-to-lean/scripts/setup_relay.sh      # adds relay.sh, go.sh, campaign.sh, AGENTS.md, .codex/ settings
+bash scripts/campaign.sh statements && bash scripts/relay.sh
 ```
 
 ## Credits
