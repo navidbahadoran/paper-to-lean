@@ -37,7 +37,14 @@ So any agent that reads the rules and the status can pick up where the other sto
    model_reasoning_effort = "high"  # proofs need it; use "medium" to stretch the allowance
    ```
    Restart Codex to pick it up; its header shows the model. Inside a session, `/model` changes it temporarily.
-5. **Permissions.** Codex runs commands in a sandbox. For unattended work in the project folder, use its workspace-write mode without per-command approval (`--full-auto` in current versions). Lake needs network access once, for `lake exe cache get`; do that yourself before handing over.
+5. **Permissions: no prompts, still sandboxed.** Add to the project `.codex/config.toml`:
+   ```toml
+   approval_policy = "never"          # never stop to ask
+   sandbox_mode = "workspace-write"   # edit and build inside the project only
+   [sandbox_workspace_write]
+   network_access = false
+   ```
+   In this sandbox `.git` is read-only, so committing needs an allow rule. Create `.codex/rules/<project>.rules` with `prefix_rule(pattern = ["git", ["status","diff","log","show","add","commit","rev-parse","ls-files","mv","stash"]], decision = "allow")` and the same for `["lake", ["build","env","exe"]]` and the anchor checker. Allowed commands run without asking; anything else that would leave the sandbox is refused, not asked, and the agent works around it. Rules match only simple commands, so `AGENTS.md` tells Codex to run git and lake as plain single commands (no PowerShell pipelines or `;` chains). Lake needs network access once, for `lake exe cache get`; do that yourself before handing over.
 
 ## 13.2 Manual switching (simplest)
 

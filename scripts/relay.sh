@@ -21,7 +21,7 @@ CLAUDE_CMD=(claude -p --continue --allowedTools "Read" "Edit" "Write" "Glob" "Gr
   "Bash(lake:*)" "Bash(git:*)" "Bash(python:*)" "Bash(python3:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" \
   "Bash(tail:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(sed:*)" "Bash(wc:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(mv:*)")
 # Codex: non-interactive exec with workspace write access.
-CODEX_CMD=(codex exec --full-auto)
+CODEX_CMD=(codex exec)   # approvals and sandbox come from the project .codex/config.toml
 
 HANDOVER_PROMPT='Handover per CLAUDE.md (Codex: per AGENTS.md). Read source/status.md, git log --oneline -15 and git status. Uncommitted files are interrupted work from the previous agent: keep what builds, discard broken partial files, commit. Then continue the current campaign toward its milestone with at most 2 parallel workers. Tag commits with "(agent: AGENT)". Before you stop for any reason, commit everything that builds and update source/status.md.'
 
