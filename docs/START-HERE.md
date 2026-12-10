@@ -68,5 +68,5 @@ The run is designed so that you are asked almost nothing between milestones. At 
 
 See [11-troubleshooting.md](11-troubleshooting.md). The three most common issues:
 - **The agent stopped without a milestone:** type `continue per CLAUDE.md`.
-- **"hit your 5-hour limit":** wait for the reset time it shows, then paste [PROMPTS.md §4](../prompts/PROMPTS.md).
-- **The agent is waiting for something you already did** (a patch already applied, say): tell it so explicitly ([PROMPTS.md §6](../prompts/PROMPTS.md)).
+- **"hit your 5-hour limit":** wait for the reset time it shows, then paste [PROMPTS.md, prompt 4](../prompts/PROMPTS.md).
+- **The agent is waiting for something you already did** (a patch already applied, say): tell it so explicitly ([PROMPTS.md, prompt 6](../prompts/PROMPTS.md)).

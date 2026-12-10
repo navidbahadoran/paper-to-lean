@@ -7,7 +7,7 @@ Lean statements often come out **stronger** than the paper's wording, because Le
 | Lean proves | Paper says | Upgrade |
 |---|---|---|
 | bounds hold for **every** minimizer / initialization / factorization | "let θ̂ be the estimator … there exists Q" | "computed from **any** minimizer …, and let … be **any** normalized factorization" |
-| a hypothesis is never used | lists it | restructure the assumptions (check all theorems first, see [08 §8.4](08-milestones-and-sealing.md#84-reading-unused-hypothesis-correctly)) |
+| a hypothesis is never used | lists it | restructure the assumptions (check all theorems first, see [08 section 8.4](08-milestones-and-sealing.md#84-reading-unused-hypothesis-correctly)) |
 | a constant is explicit | "for some constants" | name the constants |
 | holds for any conditioning σ-field with property P | one specific σ-field | usually not worth stating; keep the paper's |
 

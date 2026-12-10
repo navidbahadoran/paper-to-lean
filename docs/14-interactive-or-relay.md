@@ -11,7 +11,7 @@ Both modes use the same project files (`CLAUDE.md`, `AGENTS.md`, `source/status.
 | Start | `bash scripts/go.sh claude` or `bash scripts/go.sh codex` | `bash scripts/relay.sh` |
 | Agent can ask you | yes | no: it decides and logs, or writes `source/blocker.md` |
 | Commands outside the allow list | you approve them | refused; the agent records them in `status.md` |
-| Usage limit | you switch by hand (§13.2) | switches to the other agent automatically |
+| Usage limit | you switch by hand (section 13.2) | switches to the other agent automatically |
 | Stops | when you stop it | at a new `source/milestone_*.md`, at `source/blocker.md`, or on a startup error |
 | Best for | setup, first theorem, anything needing your judgment | long proof campaigns while you are away |
 

@@ -49,4 +49,4 @@ After a batch, the working copy and your manuscript should differ only by:
 
 A quick check: rerun `patch_hunks.py`. Everything should be DONE or deliberately skipped.
 
-Do not send your manuscript back into the agent's `source/` folder mid-campaign. If your manuscript has changed in substance, do the **rebase** at the next milestone (PROMPTS.md §7).
+Do not send your manuscript back into the agent's `source/` folder mid-campaign. If your manuscript has changed in substance, do the **rebase** at the next milestone (PROMPTS.md, prompt 7).

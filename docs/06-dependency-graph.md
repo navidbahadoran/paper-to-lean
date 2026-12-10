@@ -128,7 +128,7 @@ The graph is **ready** only when every root's closure is present, every node fee
 
 ## 6.5 The prompt
 
-The kick-off prompt ([`prompts/PROMPTS.md`](../prompts/PROMPTS.md) §1) includes this phase. To run it on its own:
+The kick-off prompt (prompt 1 in [`prompts/PROMPTS.md`](../prompts/PROMPTS.md)) includes this phase. To run it on its own:
 
 ```
 Use build-proof-dependency-graph. Roots: the frozen anchors in anchors.toml (<THEOREM LIST>). If the skill's linter needs a frozen-anchor manifest in its own JSON schema, generate source/frozen_manifest.json from anchors.toml and keep the two in sync. Copy the skill's DEPGRAPH.template.md and DEPGRAPH_COVERAGE.template.md to source/DEPGRAPH.md and source/DEPGRAPH_COVERAGE.md. Run phases 1-7: specification, full inventory of source/paperx_work.tex, parallel extraction by slices (at most 3 workers), single-writer merge with EDGE evidence, independent node reviews and one global adversarial review per root, then the linter with --require-reviewed --require-complete-coverage --require-initial-lean-status --require-all-reachable, --write-dashboard and --check. Export source/depgraph.json with --json. Report node and edge counts, closure size per root, external results, SOURCE_GAP nodes and excluded items. Then continue per CLAUDE.md.

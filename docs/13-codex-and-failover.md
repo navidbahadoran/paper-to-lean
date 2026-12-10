@@ -56,7 +56,7 @@ When Claude Code shows `You've hit your 5-hour limit · resets 9:50am`:
    cd $ROOT/paperxlean
    codex
    ```
-3. Paste the **handover prompt** ([PROMPTS.md §11](../prompts/PROMPTS.md)). Codex reads `AGENTS.md`, `source/status.md`, `git log` and `git status`, keeps what builds, commits, and continues the campaign.
+3. Paste the **handover prompt** ([PROMPTS.md, prompt 11](../prompts/PROMPTS.md)). Codex reads `AGENTS.md`, `source/status.md`, `git log` and `git status`, keeps what builds, commits, and continues the campaign.
 4. When Codex hits its own limit, exit it and do the same in the other direction with `claude --continue`.
 
 The handover is clean because each agent commits after every green build. The only thing lost is uncommitted work in progress, and the handover prompt tells the agent to check that first.

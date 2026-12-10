@@ -124,7 +124,7 @@ cp ../paper-to-lean/templates/CLAUDE.md .
 # edit CLAUDE.md: paper name, theorem list, library names (see docs/04)
 python3 ../LeanAutoformalizationSkills/scripts/install_skills.py --agent claude --project .
 git init && git add -A && git commit -m "Initial project for paper X"
-claude                                            # then /model opus, then paste prompts/PROMPTS.md §1
+claude                                            # then /model opus, then paste prompts/PROMPTS.md, prompt 1
 ```
 
 Unattended instead (Claude Code and Codex installed and logged in):

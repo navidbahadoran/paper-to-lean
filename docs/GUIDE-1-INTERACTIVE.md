@@ -402,12 +402,12 @@ ls source | grep milestone                              # finished theorems
 
 | You see | Claude Code | Codex |
 |---|---|---|
-| a usage-limit message with a reset time | wait until then; paste **PROMPTS.md §4** | wait until then; paste **PROMPTS.md §4** |
+| a usage-limit message with a reset time | wait until then; paste **PROMPTS.md, prompt 4** | wait until then; paste **PROMPTS.md, prompt 4** |
 | it stopped, no new `milestone_*.md` file | type `continue per CLAUDE.md` | type `continue per AGENTS.md` |
-| you closed the window or restarted | `claude --continue` (Windows: `winpty claude --continue`), then **PROMPTS.md §3** | `codex resume --last` (or a fresh `codex`), then **PROMPTS.md §11** |
+| you closed the window or restarted | `claude --continue` (Windows: `winpty claude --continue`), then **PROMPTS.md, prompt 3** | `codex resume --last` (or a fresh `codex`), then **PROMPTS.md, prompt 11** |
 | a permission question | Yes for a normal build or check command, No for anything unexpected | (does not ask; refused commands are noted in `source/status.md`) |
 
-**Do not want to wait for a reset?** Switch agents: exit the one that is limited, start the other in the same folder and paste the handover prompt (**PROMPTS.md §11**). Everything it needs is on disk (commits and `source/status.md`). This needs Part B set up for both agents (skills for both, and the Codex step). If you do this often, use the relay instead: [GUIDE-2-RELAY.md](GUIDE-2-RELAY.md).
+**Do not want to wait for a reset?** Switch agents: exit the one that is limited, start the other in the same folder and paste the handover prompt (**PROMPTS.md, prompt 11**). Everything it needs is on disk (commits and `source/status.md`). This needs Part B set up for both agents (skills for both, and the Codex step). If you do this often, use the relay instead: [GUIDE-2-RELAY.md](GUIDE-2-RELAY.md).
 
 ### Step 25. When a theorem is finished (milestone)
 
@@ -424,7 +424,7 @@ The agent writes `source/milestone_<theorem>.md` and stops. Then:
    ```
    ✅ Both report success.
 3. Go to Part D to carry the patches into your paper.
-4. Send the agent on: paste **PROMPTS.md §5** with your decisions.
+4. Send the agent on: paste **PROMPTS.md, prompt 5** with your decisions.
 
 ---
 
@@ -454,9 +454,9 @@ THEOREM and MAJOR patches: discuss with your co-authors first ([09-patches-back-
 
 ### Step 28. Next theorem
 
-Paste **PROMPTS.md §5** with your decisions from the milestone. The agent starts the next theorem in the list. Repeat Parts C (from "Leave it running") and D for each theorem. After the last one, see [10-after-verification.md](10-after-verification.md).
+Paste **PROMPTS.md, prompt 5** with your decisions from the milestone. The agent starts the next theorem in the list. Repeat Parts C (from "Leave it running") and D for each theorem. After the last one, see [10-after-verification.md](10-after-verification.md).
 
-**If you revise the paper** (new assumptions, restated theorems): paste **PROMPTS.md §7** (rebase) at a milestone.
+**If you revise the paper** (new assumptions, restated theorems): paste **PROMPTS.md, prompt 7** (rebase) at a milestone.
 
 ---
 

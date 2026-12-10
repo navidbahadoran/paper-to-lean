@@ -42,7 +42,7 @@ The **reduce-then-discharge** pattern is what makes large theorems tractable. Th
    #print axioms PaperX.thm_foo' > /tmp/Ax.lean && lake env lean /tmp/Ax.lean
    ```
 6. **Carry the patches to your manuscript** ([09](09-patches-back-to-paper.md)).
-7. **Send the agent on** with PROMPTS.md §5 ("Next milestone"), plus any decisions.
+7. **Send the agent on** with PROMPTS.md, prompt 5 ("Next milestone"), plus any decisions.
 
 ## 8.4 Reading "unused hypothesis" correctly
 

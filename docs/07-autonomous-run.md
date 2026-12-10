@@ -10,7 +10,7 @@ Inside Claude Code:
 ```
 /model opus
 ```
-Then paste the **kick-off prompt** ([`prompts/PROMPTS.md`](../prompts/PROMPTS.md) §1). It tells the agent to read `CLAUDE.md`, build the graph, freeze the first theorem's statements and work to the first milestone.
+Then paste the **kick-off prompt** (prompt 1 in [`prompts/PROMPTS.md`](../prompts/PROMPTS.md)). It tells the agent to read `CLAUDE.md`, build the graph, freeze the first theorem's statements and work to the first milestone.
 
 **On Linux or macOS over SSH**, run inside `tmux` so the session survives a disconnect:
 ```bash
@@ -51,17 +51,17 @@ A healthy run commits every 5–30 minutes. A long gap with no files changing us
 
 Everything needed to resume is on disk: the commits, `source/status.md`, `CLAUDE.md`.
 
-- **Same session still open:** paste the resume prompt (§3 or §4 of PROMPTS.md).
+- **Same session still open:** paste the resume prompt (prompt 3 or 4 in PROMPTS.md).
 - **Session closed, or after a reboot:**
   ```bash
   cd $ROOT/paperxlean
   claude --continue          # Windows Git Bash: winpty claude --continue
   ```
-  then paste §3 ("Resume").
+  then paste prompt 3 ("Resume").
 
 ### Usage limits
 
-When the window runs out, workers die mid-task. Their partial files stay. After the reset time, paste PROMPTS.md §4: it tells the orchestrator to check `git status`, keep what builds, discard broken partial files, commit, relaunch the dead workers from where they stopped, and limit parallelism to 2.
+When the window runs out, workers die mid-task. Their partial files stay. After the reset time, paste PROMPTS.md, prompt 4: it tells the orchestrator to check `git status`, keep what builds, discard broken partial files, commit, relaunch the dead workers from where they stopped, and limit parallelism to 2.
 
 ### Stopping on purpose
 

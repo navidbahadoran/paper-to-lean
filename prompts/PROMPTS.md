@@ -4,7 +4,7 @@ Paste these into Claude Code. Replace `<...>`. Each prompt assumes `CLAUDE.md` i
 
 ---
 
-## §1 Kick-off (first session)
+## 1. Kick-off (first session)
 
 This runs everything at once: statements, graph, first theorem. To do it in three supervised stages (recommended the first time), use the prompts in [STEP-BY-STEP.md](../docs/STEP-BY-STEP.md), Steps 20, 21 and 22, instead.
 
@@ -20,13 +20,13 @@ Phase 3, graph: use build-proof-dependency-graph with these anchors as roots (se
 Phase 4, proofs: work bottom-up through the closure of <first theorem> with parallel workers, per CLAUDE.md, until the milestone. Do not stop before the milestone except as CLAUDE.md allows.
 ```
 
-## §2 Ask for a status summary (mid-run)
+## 2. Ask for a status summary (mid-run)
 
 ```
 Summarize source/status.md in at most 8 lines: current theorem, inputs closed/open, running workers, latest patches. Then continue.
 ```
 
-## §3 Resume after a pause or a closed session
+## 3. Resume after a pause or a closed session
 
 Start with `claude --continue` (Windows Git Bash: `winpty claude --continue`), then:
 
@@ -34,25 +34,25 @@ Start with `claude --continue` (Windows Git Bash: `winpty claude --continue`), t
 Resume per CLAUDE.md. Read source/status.md and git log -15, check git status, keep what builds, commit, and continue the current campaign to its milestone.
 ```
 
-## §4 Resume after a usage-limit failure
+## 4. Resume after a usage-limit failure
 
 ```
 The usage limit has reset. Workers died on the rate limit: <list them, or say "see the errors above">. Per CLAUDE.md: check git status and each worker's partial files, keep what builds, discard broken partial files, commit, then relaunch the dead workers from where they stopped. Run at most 2 workers in parallel. Continue to the milestone.
 ```
 
-## §5 Next milestone (after you have reviewed one)
+## 5. Next milestone (after you have reviewed one)
 
 ```
 Milestone <thm> reviewed. Decisions: <accept all patches | reject P-0xx because … | none>. Continue per CLAUDE.md with <next theorem> under the current assumptions in source/<paperx>_work.tex.
 ```
 
-## §6 Correction (the agent holds or assumes something wrong)
+## 6. Correction (the agent holds or assumes something wrong)
 
 ```
 Correction: <fact, e.g. "patch set 2 is already in source/<paperx>_work.tex (lemma uniform_bound is present)">. Drop the hold on <items> and continue per CLAUDE.md.
 ```
 
-## §7 Rebase onto a revised paper (only at a milestone)
+## 7. Rebase onto a revised paper (only at a milestone)
 
 ```
 Source rebase per CLAUDE.md:
@@ -63,28 +63,28 @@ Source rebase per CLAUDE.md:
 5. Continue with <next theorem>. Write source/milestone_rebase.md when the rebase is done.
 ```
 
-## §8 Add-on corollary to a sealed theorem
+## 8. Add-on corollary to a sealed theorem
 
 ```
 Add-on to Theorem <n> (not a new milestone): prove in Lean that <claim>. Route: <sketch, or "choose a route and log it in decisions.md">. State it as a separate corollary <name>; do not change the sealed <thm>. Freeze it with a statement audit and seal it with kernel replay and a seal audit. Log any paper patch. If the route fails, record why in decisions.md and stop the add-on. Then continue with <current campaign>.
 ```
 
-## §9 Verify a claim outside the main theorems
+## 9. Verify a claim outside the main theorems
 
 ```
 Add an anchor for <label> (<one-line description>) in <PaperX>Anchor, audit it, and prove it after the current milestone, as its own milestone milestone_<label>.md.
 ```
 
-## §11 Handover between agents (Claude Code ⇄ Codex)
+## 10. Prepare for publication
+
+```
+Use lean-public-release. Produce a public-ready copy of this project in ../<paperxlean>-public: no .claude/, no CLAUDE.md, no working files in source/ except patch_log.md; lint warnings fixed; README with a theorem ↔ Lean table (name, file, state), the build command and the #print axioms output for each main theorem; a LICENSE placeholder. Do not push anything.
+```
+
+## 11. Handover between agents (Claude Code ⇄ Codex)
 
 Use when one agent has hit its usage limit and you start the other in the same folder (only one agent at a time). Replace <AGENT> with `claude` or `codex`.
 
 ```
 Handover per CLAUDE.md (Codex: per AGENTS.md). Read source/status.md, git log --oneline -15 and git status. Uncommitted files are interrupted work from the previous agent: keep what builds, discard broken partial files, commit. Then continue the current campaign toward its milestone with at most 2 parallel workers. Tag commits with "(agent: <AGENT>)". Before you stop for any reason, commit everything that builds and update source/status.md.
-```
-
-## §10 Prepare for publication
-
-```
-Use lean-public-release. Produce a public-ready copy of this project in ../<paperxlean>-public: no .claude/, no CLAUDE.md, no working files in source/ except patch_log.md; lint warnings fixed; README with a theorem ↔ Lean table (name, file, state), the build command and the #print axioms output for each main theorem; a LICENSE placeholder. Do not push anything.
 ```

@@ -32,7 +32,7 @@ Any paper whose main results are precise mathematical theorems with proofs: econ
 Yes. Leave the Claude Code window alone, and don't edit files inside the project folder.
 
 **Can I edit my paper while it runs?**
-Edit your **own** manuscript freely (Overleaf, say). Never edit `source/paperx_frozen.tex` or `source/paperx_work.tex`. At the next milestone you can bring your changes in with the rebase prompt (PROMPTS.md §7).
+Edit your **own** manuscript freely (Overleaf, say). Never edit `source/paperx_frozen.tex` or `source/paperx_work.tex`. At the next milestone you can bring your changes in with the rebase prompt (PROMPTS.md, prompt 7).
 
 **The agent changed my paper. Is that a problem?**
 It changes only its own copy, `source/paperx_work.tex`, and logs each change. Your manuscript changes only when you carry the patches over (Part D of either guide: [GUIDE-1-INTERACTIVE.md](GUIDE-1-INTERACTIVE.md), [GUIDE-2-RELAY.md](GUIDE-2-RELAY.md)).
@@ -63,10 +63,10 @@ For each main theorem:
 What is **not** covered: whether the Lean statement is the formalization you intended. The auditors check this, but you should also read the statements. Claims outside the main theorems are also not covered.
 
 **It says a hypothesis is "unused". Can I drop it?**
-Not automatically. It may be needed to derive another hypothesis that the statement assumes directly, or needed by a later theorem. See [08 §8.4](08-milestones-and-sealing.md#84-reading-unused-hypothesis-correctly).
+Not automatically. It may be needed to derive another hypothesis that the statement assumes directly, or needed by a later theorem. See [08 section 8.4](08-milestones-and-sealing.md#84-reading-unused-hypothesis-correctly).
 
 **It proved something stronger than my theorem. Should I change the paper?**
-Often yes, if it is short to state: "for any minimizer" instead of "the estimator", a unique limit, explicit constants. See [10 §10.1](10-after-verification.md#101-upgrading-the-papers-statements).
+Often yes, if it is short to state: "for any minimizer" instead of "the estimator", a unique limit, explicit constants. See [10 section 10.1](10-after-verification.md#101-upgrading-the-papers-statements).
 
 ## Reading a Lean statement
 

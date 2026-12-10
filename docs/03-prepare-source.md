@@ -46,6 +46,6 @@ python scripts/texlabels.py source/paperx_work.tex 2806
 Do **not** edit `paperx_frozen.tex` or `paperx_work.tex` while the agent is running. Instead, at the next milestone:
 
 1. Save your revised paper as `source/paperx_frozen_v2.tex`.
-2. Give the agent the **rebase prompt** ([`prompts/PROMPTS.md`](../prompts/PROMPTS.md) §7). It diffs, carries its own patches over, updates the affected anchors, and re-audits them.
+2. Give the agent the **rebase prompt** (prompt 7 in [`prompts/PROMPTS.md`](../prompts/PROMPTS.md)). It diffs, carries its own patches over, updates the affected anchors, and re-audits them.
 
 If your revision only replaces hypotheses with new ones that imply the old ones (for example merging two assumptions into one from which the old ones follow), the already-proved theorems carry over through a short bridge lemma. They do not need to be redone.
