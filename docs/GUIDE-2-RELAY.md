@@ -305,7 +305,7 @@ git commit -m "Project for paper X: Mathlib pin, layers, helper files, source"
 
 ## Part C — Run the relay (hours to days; you only read the reports)
 
-**How it works.** `scripts/relay.sh` starts one agent in non-interactive mode with a short fixed instruction: *read `source/status.md`, keep what builds, continue the current campaign*. When the agent ends its turn, the relay starts it again. When it hits its usage limit, the relay starts the other agent, which picks up from the commits. When both are limited, it sleeps 30 minutes. It stops by itself when a new `source/milestone_*.md` appears, when the agent writes `source/blocker.md` (it needs you), or if an agent cannot start.
+**How it works.** `scripts/relay.sh` starts one agent in non-interactive mode with a short fixed instruction: *read `source/status.md`, keep what builds, continue the current campaign*. When the agent ends its turn, the relay starts it again. When it hits its usage limit, the relay starts the next agent in the rotation (Claude Code → Codex → Gemini, if installed), which picks up from the commits. When all are limited, it sleeps 30 minutes. It stops by itself when a new `source/milestone_*.md` appears, when the agent writes `source/blocker.md` (it needs you), or if an agent cannot start.
 
 **The task is a file, not a command.** Each stage of the work is a *campaign*: a file `source/campaign_<name>.md` that says what to do and which milestone ends it. `bash scripts/campaign.sh <name>` makes it the current one. Ready-made campaigns are already in `source/`: `statements`, `depgraph`, `theorem` (a template you copy per theorem) and `rebase`.
 
@@ -318,7 +318,7 @@ cd /d/Programming/paperxlean       # macOS/Linux: cd ~/programming/paperxlean
 bash scripts/campaign.sh statements
 bash scripts/relay.sh
 ```
-✅ The relay prints `relay start: agent=claude, milestones=…` and `run 1: claude`. After 1–3 hours it prints `new milestone written: stopping`. To start with Codex instead: `START_AGENT=codex bash scripts/relay.sh`.
+✅ The relay prints `relay start: rotation=claude codex gemini, first=claude, milestones=…` and `run 1: claude`. After 1–3 hours it prints `new milestone written: stopping`. To start with Codex instead: `START_AGENT=codex bash scripts/relay.sh`. To change the order or leave an agent out: `AGENTS="codex claude" bash scripts/relay.sh`.
 
 Windows: leave the Git Bash window open; your computer must stay awake (Settings → System → Power → Sleep: Never).
 
@@ -342,8 +342,9 @@ The last line of `source/relay.log` says why:
 |---|---|
 | `new milestone written: stopping` | read the milestone file (next steps) |
 | `source/blocker.md exists: stopping for the author` | read `source/blocker.md`, write your answer in `source/decisions.md`, delete `blocker.md`, run `bash scripts/relay.sh` again |
-| `both agents limited: sleeping 1800s` | nothing: it waits and continues by itself |
-| `claude could not start` / `codex could not start` | the lines above it say why (login expired, unknown option). Run `claude` or `codex` by hand once, fix it, start the relay again |
+| `all agents limited: sleeping 1800s` | nothing: it waits and continues by itself |
+| `claude could not start` / `codex could not start` / `gemini could not start` | the lines above it say why (login expired, unknown option). Run `claude`, `codex` or `agy` by hand once, fix it, start the relay again |
+| `gemini: some commands were refused by its permission policy` | Gemini's sandbox skipped a command (often `lake`). See *Optional: add Gemini* below |
 | no new line for hours, window still open | Ctrl+C, then start the relay again: the next agent keeps what was committed |
 
 ### Step 22. Review the statements
@@ -394,6 +395,26 @@ The relay stops when `source/milestone_<thm>.md` appears. Then:
    ✅ Both report success.
 3. Go to Part D to carry the patches into your paper.
 4. Write your decisions (accept or reject each THEOREM and MAJOR patch) into the next theorem's campaign file (Part D, last step).
+
+---
+
+### Optional: add Gemini as a third agent
+
+If you have Google AI Pro or Ultra, the relay can use Gemini as a third agent. On 18 June 2026 Google replaced Gemini CLI with the **Antigravity CLI** (`agy`) for these plans, so the relay uses `agy`.
+
+1. Install it from https://antigravity.google/docs/install?tab=cli (Windows needs version 1.4.4 or newer for the sandbox), then run `agy login`.
+2. In your project folder run `agy` once, trust the folder, and exit.
+3. Run `bash ../paper-to-lean/scripts/setup_relay.sh` again: it now checks `agy` and asks it for a one-word answer.
+
+That is all: `relay.sh` adds Gemini to the rotation whenever `agy` is on your PATH, and tells it to follow `AGENTS.md`, like Codex.
+
+Gemini runs as `agy -p --mode=auto`: it may edit files in the project and runs commands inside its terminal sandbox. If the log shows `gemini: some commands were refused`, allow them once in `~/.gemini/antigravity-cli/settings.json`:
+
+```json
+{ "permissions": { "allow": ["command(lake)", "command(git)", "command(python)", "command(python3)"] } }
+```
+
+The Antigravity quota on Google AI Pro is small, so expect Gemini to cover the gaps while the other two are limited rather than to do most of the work.
 
 ---
 

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# setup_relay.sh — add Codex and the relay to an existing paper-to-lean project, in one command.
+# setup_relay.sh — add Codex (and optionally Gemini via the Antigravity CLI) and the relay to an existing
+# paper-to-lean project, in one command.
 #
 # Run from YOUR PROJECT folder (not from the toolkit), in Git Bash (Windows) or Terminal:
 #     bash ../paper-to-lean/scripts/setup_relay.sh
-# It copies the files, installs the skills for Codex, and checks that both agents start.
+# It copies the files, installs the skills for Codex, and checks that the agents start.
 # Safe to re-run: existing files are kept (it says so), except scripts/relay.sh and scripts/go.sh,
 # which are updated to the toolkit's version.
 
@@ -36,7 +37,7 @@ if grep -q "Commands in relay mode" CLAUDE.md; then skip "relay-mode section in 
 else
   sed -n '/^## Commands in relay mode/,$p' "$KIT/templates/CLAUDE.md" >> CLAUDE.md && ok "appended relay-mode and campaign sections to CLAUDE.md"
 fi
-grep -qx "source/relay.log" .gitignore 2>/dev/null || { echo "source/relay.log" >> .gitignore; ok ".gitignore: source/relay.log"; }
+grep -Eqx "/?source/relay.log" .gitignore 2>/dev/null || { echo "source/relay.log" >> .gitignore; ok ".gitignore: source/relay.log"; }
 
 echo; echo "2. Skills for Codex"
 SK="$KIT/../LeanAutoformalizationSkills/scripts/install_skills.py"
@@ -48,6 +49,12 @@ else bad "LeanAutoformalizationSkills not found next to the toolkit (STEP-BY-STE
 echo; echo "3. Agents"
 command -v claude >/dev/null 2>&1 && ok "claude found: $(claude --version 2>/dev/null | head -1)" || bad "claude not found (STEP-BY-STEP Step 6)"
 command -v codex  >/dev/null 2>&1 && ok "codex found: $(codex --version 2>/dev/null | head -1)"  || bad "codex not found: npm install -g @openai/codex, then run  codex  once to log in"
+if command -v agy >/dev/null 2>&1; then
+  ok "agy found (Gemini, optional): $(agy --version 2>/dev/null | head -1)"
+  agy login --status >/dev/null 2>&1 && ok "agy signed in" || bad "agy not signed in: run  agy login"
+else
+  printf '  [--]   agy not found: Gemini is optional; the relay runs without it (docs/GUIDE-2-RELAY.md, Gemini)\n'
+fi
 
 echo; echo "4. Quick start test (each should print a short answer; takes ~30 s)"
 if command -v claude >/dev/null 2>&1; then
@@ -58,12 +65,16 @@ if command -v codex >/dev/null 2>&1; then
   out=$(codex exec "Reply with the single word ready." </dev/null 2>&1 | tail -3)
   case "$out" in *ready*|*Ready*) ok "codex answers";; *) bad "codex: $out  (first time? run  codex  here once, log in, and trust this folder)";; esac
 fi
+if command -v agy >/dev/null 2>&1; then
+  out=$(agy -p "Reply with the single word ready." </dev/null 2>&1 | tail -3)
+  case "$out" in *ready*|*Ready*) ok "gemini (agy) answers";; *) bad "agy: $out  (first time? run  agy  here once and trust this folder)";; esac
+fi
 
 echo
 if [ $FAIL = 0 ]; then
   echo "Done. Next:"
-  echo "  interactive:  bash scripts/go.sh claude     (or: bash scripts/go.sh codex)"
-  echo "  unattended:   bash scripts/relay.sh         (or: START_AGENT=codex bash scripts/relay.sh)"
+  echo "  interactive:  bash scripts/go.sh claude     (or: codex, gemini)"
+  echo "  unattended:   bash scripts/relay.sh         (order: AGENTS=\"claude codex gemini\" bash scripts/relay.sh)"
   echo "  watch:        tail -f source/relay.log      (Ctrl+C to stop watching; the relay keeps running)"
   echo "Then commit the new files:  git add AGENTS.md .codex scripts CLAUDE.md .gitignore source/campaign_*.md && git commit -m \"Add Codex and relay\""
 else

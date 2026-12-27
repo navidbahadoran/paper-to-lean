@@ -9,7 +9,7 @@ It works for any paper whose main results are theorems with proofs (probability,
 **Start here — pick one:**
 
 - 🧑‍💻 **Work with one agent** (Claude Code *or* Codex), giving it prompts and checking in → **[Interactive guide](docs/GUIDE-1-INTERACTIVE.md)**
-- 🔁 **Let Claude Code and Codex run unattended**, taking turns when one hits its usage limit → **[Relay guide](docs/GUIDE-2-RELAY.md)**
+- 🔁 **Let Claude Code and Codex (and optionally Gemini) run unattended**, taking turns when one hits its usage limit → **[Relay guide](docs/GUIDE-2-RELAY.md)**
 
 Each guide goes from an empty computer to a verified theorem, one command at a time. Not sure? Start with the interactive guide; the same project can switch to the relay later. [Compare the two](#two-ways-to-run-it).
 
