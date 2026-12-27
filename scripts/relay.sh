@@ -17,18 +17,25 @@ SLEEP_ALL_LIMITED=1800        # seconds to wait when every agent is rate-limited
 SLEEP_BETWEEN_RUNS=20         # seconds between runs
 MAX_RUNS=200                  # safety cap
 LOG="source/relay.log"
+# Models (empty = the agent's own default or config file). Override per run, e.g.
+#   CLAUDE_MODEL=sonnet CODEX_MODEL=<id from: codex --help> GEMINI_MODEL=<id from: agy models> bash scripts/relay.sh
+CLAUDE_MODEL="${CLAUDE_MODEL:-opus}"
+CODEX_MODEL="${CODEX_MODEL:-}"
+GEMINI_MODEL="${GEMINI_MODEL:-}"
 
 # Non-interactive commands. The prompt is passed as the last argument.
 # Claude Code: print mode, continue the most recent session in this folder.
-CLAUDE_CMD=(claude -p --continue --model opus --allowedTools "Read" "Edit" "Write" "Glob" "Grep" "Task" "TodoWrite" \
+CLAUDE_CMD=(claude -p --continue --model "$CLAUDE_MODEL" --allowedTools "Read" "Edit" "Write" "Glob" "Grep" "Task" "TodoWrite" \
   "Bash(lake:*)" "Bash(git:*)" "Bash(python:*)" "Bash(python3:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" \
   "Bash(tail:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(sed:*)" "Bash(wc:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(mv:*)" \
   "Bash(cd:*)" "Bash(echo:*)" "Bash(printf:*)" "Bash(sort:*)" "Bash(uniq:*)" "Bash(diff:*)" "Bash(touch:*)" "PowerShell" "--")
 # Codex: non-interactive exec; approvals and sandbox come from the project .codex/config.toml.
 CODEX_CMD=(codex exec)
+[ -n "$CODEX_MODEL" ] && CODEX_CMD+=(-m "$CODEX_MODEL")
 # Gemini (Antigravity CLI): headless print mode. --mode=auto approves workspace edits and runs commands
 # in the terminal sandbox; commands it may not run are skipped with a notice (see "soft-denied" below).
 GEMINI_CMD=(agy -p --mode=auto)
+[ -n "$GEMINI_MODEL" ] && GEMINI_CMD+=(--model "$GEMINI_MODEL")
 
 HANDOVER_PROMPT='Handover per CLAUDE.md (Codex and Gemini: per AGENTS.md). Read source/status.md, git log --oneline -15 and git status. Uncommitted files are interrupted work from the previous agent: keep what builds, discard broken partial files, commit. Then continue the current campaign toward its milestone with at most 2 parallel workers. Tag commits with "(agent: @AGENT@)". Before you stop for any reason, commit everything that builds and update source/status.md.'
 
@@ -74,7 +81,7 @@ all_limited() { local a; for a in "${ACTIVE[@]}"; do [ "${limited[$a]}" = 1 ] ||
 start_count=$(milestones)
 agent="${START_AGENT:-${ACTIVE[0]}}"
 [ -n "${limited[$agent]+x}" ] || { echo "START_AGENT=$agent is not in the rotation (${ACTIVE[*]})."; exit 1; }
-log "relay start: rotation=${ACTIVE[*]}, first=$agent, milestones=$start_count"
+log "relay start: rotation=${ACTIVE[*]}, first=$agent, milestones=$start_count, models: claude=$CLAUDE_MODEL codex=${CODEX_MODEL:-config} gemini=${GEMINI_MODEL:-default}"
 
 # ----------------------------------------------------------------------------- main loop
 for ((run = 1; run <= MAX_RUNS; run++)); do

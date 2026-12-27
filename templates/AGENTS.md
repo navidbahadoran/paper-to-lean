@@ -1,6 +1,6 @@
 # Standing rules for Codex
 
-This project is worked on by two agents in turn: Claude Code and OpenAI Codex. **Never at the same time.**
+This project is worked on by up to three agents in turn: Claude Code, OpenAI Codex and Gemini (Antigravity CLI). **Never at the same time.** Codex and Gemini both follow this file; replace `codex` below with `gemini` when you are Gemini.
 
 1. **Follow `CLAUDE.md` in this folder as your standing rules.** It holds the goal, the working copy of the paper and the patch log, the faithfulness audits, the layers, the workflow, sealing, milestones and the stopping rules. Everything there applies to you, with two readings:
    - Where it names Claude models ("Orchestrator: Opus", "Sonnet workers"), read "the strongest available model of the agent that is running" for the orchestrator and auditors, and a cheaper model for routine Lean work if one is available.
