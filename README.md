@@ -2,7 +2,7 @@
 
 > **As of December 2026.** Tool versions, install commands, model names and plan limits change. Where a command below fails, check the linked official page. The workflow itself does not depend on them.
 
-**paper-to-lean** is a step-by-step workflow for **machine-checking the theorems of your own mathematical paper in Lean 4**, with AI coding agents (Claude Code and/or OpenAI Codex) doing the formalization and you stepping in only at milestones. You do not need to know Lean.
+**paper-to-lean** is a step-by-step workflow for **machine-checking the theorems of your own mathematical paper in Lean 4**, with AI coding agents (Claude Code and/or OpenAI Codex, optionally Gemini) doing the formalization and you stepping in only at milestones. You do not need to know Lean.
 
 It works for any paper whose main results are theorems with proofs (probability, statistics, econometrics, analysis, optimization, …): you follow the same steps for **your paper X**.
 
@@ -27,10 +27,10 @@ Each guide goes from an empty computer to a verified theorem, one command at a t
 
 | | **Path 1 — Interactive** | **Path 2 — Unattended relay** |
 |---|---|---|
-| In one sentence | you run **one agent** (Claude Code **or** Codex), give it prompts and check in while it works | a script runs **Claude Code and Codex in turn** without you; when one hits its usage limit the other continues |
+| In one sentence | you run **one agent** (Claude Code **or** Codex), give it prompts and check in while it works | a script runs **Claude Code, Codex and optionally Gemini in turn** without you; when one hits its usage limit the next continues |
 | You give it work by | pasting prompts ([PROMPTS.md](prompts/PROMPTS.md)) | `bash scripts/campaign.sh <stage>` then `bash scripts/relay.sh` |
 | You are needed | while it runs (questions, usage limits) | only at milestones, to read the report |
-| Plans | one | both |
+| Plans | one | two or three |
 | Best for | your first paper; following the work closely | long proof campaigns while you are away |
 | **Full guide, from an empty computer to a verified theorem** | **[docs/GUIDE-1-INTERACTIVE.md](docs/GUIDE-1-INTERACTIVE.md)** | **[docs/GUIDE-2-RELAY.md](docs/GUIDE-2-RELAY.md)** |
 
@@ -69,19 +69,19 @@ milestone ─────────► seal: no sorry, axiom check, kernel rep
 |---|---|
 | a paper whose main results are theorems with proofs, as **one `.tex` file** with `\label`s | appendices included; simulations and remarks are not verified |
 | a computer with **~10 GB free disk, 16 GB+ RAM**, that can stay awake for hours | Windows (Git Bash), macOS or Linux |
-| a **paid plan for your agent**: Claude (Max recommended) for Claude Code, or ChatGPT/OpenAI with Codex; **both** for the relay | long runs hit rolling usage limits; nothing is lost: you resume after the reset, or the relay switches agents |
+| a **paid plan for your agent**: Claude (Max recommended) for Claude Code, or ChatGPT/OpenAI with Codex; **both** for the relay, plus optionally Google AI Pro/Ultra for Gemini (Antigravity CLI, `agy`) | long runs hit rolling usage limits; nothing is lost: you resume after the reset, or the relay switches agents |
 | **half a day** for setup, then **3–12 h of agent time per theorem** | plus 15–60 min of your time at each milestone |
 | **no Lean experience** | but you must read each main theorem's Lean *statement* (short); see [FAQ: reading a Lean statement](docs/12-faq.md#reading-a-lean-statement) |
 | your **co-authors' agreement** | before changing the manuscript or publishing the Lean project; check your journal's AI-disclosure policy |
 
-Your paper's text is processed by the agent's provider (Anthropic for Claude Code, OpenAI for Codex). Keep the Lean repository private until publication. More in the [FAQ](docs/12-faq.md).
+Your paper's text is processed by the agent's provider (Anthropic for Claude Code, OpenAI for Codex, Google for Gemini). Keep the Lean repository private until publication. More in the [FAQ](docs/12-faq.md).
 
 ## What is in this repository
 
 | Folder | Contents |
 |---|---|
 | [`docs/`](docs/) | the two guides, a one-page overview ([START-HERE](docs/START-HERE.md)), and background documents 00–14 (below) |
-| [`templates/`](templates/) | files you copy into your project: `CLAUDE.md` (the agents' standing rules), `AGENTS.md` (Codex), `.codex` settings, `anchors.toml`, `lakefile.toml`, status/patch-log/milestone templates and ready-made campaigns |
+| [`templates/`](templates/) | files you copy into your project: `CLAUDE.md` (the agents' standing rules), `AGENTS.md` (Codex and Gemini), `.codex` settings, `anchors.toml`, `lakefile.toml`, status/patch-log/milestone templates and ready-made campaigns |
 | [`scripts/`](scripts/) | `check_anchors.py` (frozen-statement checker), `texlabels.py`, `patch_hunks.py` (patches → FIND/REPLACE for your manuscript), `relay.sh`, `go.sh`, `campaign.sh`, `setup_relay.sh` |
 | [`prompts/PROMPTS.md`](prompts/PROMPTS.md) | ready-to-paste prompts for interactive runs: kick-off, resume, usage limits, next milestone, corrections, rebase onto a revised paper, handover |
 
@@ -127,11 +127,31 @@ git init && git add -A && git commit -m "Initial project for paper X"
 claude                                            # then /model opus, then paste prompts/PROMPTS.md, prompt 1
 ```
 
-Unattended instead (Claude Code and Codex installed and logged in):
+Unattended instead (Claude Code and Codex installed and logged in; Gemini optional, via `agy login`):
 ```bash
 bash ../paper-to-lean/scripts/setup_relay.sh      # adds relay.sh, go.sh, campaign.sh, AGENTS.md, .codex/ settings
 bash scripts/campaign.sh statements && bash scripts/relay.sh
 ```
+
+Options:
+```bash
+AGENTS="claude codex" bash scripts/relay.sh                    # which agents rotate (default: claude codex gemini, if installed)
+CLAUDE_MODEL=opus CODEX_MODEL=<id> GEMINI_MODEL=<id> bash scripts/relay.sh   # model per agent (ids: codex --help, agy models)
+bash scripts/go.sh claude                                       # one agent by hand, handover prompt typed (also: codex, gemini)
+```
+
+## Starting over on a final version of the paper
+
+Keep the same project folder; clean it instead of creating a new one:
+```bash
+git tag pre-fresh-$(date +%F)                                   # old work stays in history
+git rm -r -q PaperXProb PaperXModel PaperX PaperXAnchor         # your four libraries
+for L in PaperXProb PaperXModel PaperX PaperXAnchor; do printf 'import Mathlib\n' > $L.lean; done
+cp /path/to/final.tex source/paperx_frozen.tex && cp source/paperx_frozen.tex source/paperx_work.tex
+cp ../paper-to-lean/templates/anchors.toml .                 # then fill in its [meta] block
+cp ../paper-to-lean/templates/source/{status,patch_log,decisions}.md source/
+```
+Remove old milestone and campaign files from `source/`, update the theorem list in `CLAUDE.md`, add a line there forbidding agents to read the tagged history, commit, then `bash scripts/campaign.sh statements`.
 
 ## Credits
 
