@@ -167,12 +167,13 @@ ls
    ```bash
    cp ../paper-to-lean/templates/lakefile.toml lakefile.toml
    ```
-4. Open `lakefile.toml` in any text editor (Notepad, VS Code) and change:
-   - `name = "paperxlean"` → your project name;
-   - `rev = "<mathlib tag, e.g. v4.xx.0>"` → `rev = "v4.37.0"` (your TAG);
-   - every `PaperX` → your library prefix, for example `GrowthPaper` (4 places, plus the `globs` line).
-
-   Save.
+4. Choose a **library prefix**: a capitalised name for your Lean libraries, for example `GrowthPaper` (toy run: `Toy`). Then fill in the template:
+   ```bash
+   P=GrowthPaper        # ← your prefix
+   sed -i "s/paperxlean/$(basename "$PWD")/; s/PaperX/$P/g; s/<mathlib tag, e.g. v4.xx.0>/$TAG/" lakefile.toml
+   grep -n 'name\|rev' lakefile.toml
+   ```
+   ✅ It shows your project name, `rev = "` followed by your TAG, and the four libraries `…Prob`, `…Model`, your prefix, `…Anchor`. (macOS: use `sed -i ''` instead of `sed -i`.)
 
 ### Step 11. Download Mathlib
 
@@ -184,9 +185,9 @@ lake exe cache get
 
 ### Step 12. Create the four libraries
 
-Replace `PaperX` with your prefix:
+Use the same prefix as in the step before (if you opened a new terminal, set it again):
 ```bash
-P=PaperX                      # ← your prefix, e.g. GrowthPaper
+P=GrowthPaper                 # ← your prefix
 for L in ${P}Prob ${P}Model ${P} ${P}Anchor; do mkdir -p $L; printf -- '-- root module; imports are added as modules are written\n' > $L.lean; done
 rm -rf Paperxlean Paperxlean.lean Main.lean   # sample library that lake new created (named after your project, first letter capital)
 lake build ${P}Prob ${P}Model ${P}
@@ -206,7 +207,7 @@ cp ../paper-to-lean/templates/anchors.toml .
 cp ../paper-to-lean/templates/CLAUDE.md .
 ls source scripts
 ```
-✅ `source/` has `patch_log.md decisions.md status.md milestone_TEMPLATE.md`; `scripts/` has `check_anchors.py texlabels.py patch_hunks.py`.
+✅ `source/` has `patch_log.md decisions.md status.md milestone_TEMPLATE.md` and the ready-made `campaign_*.md` files (used by the relay); `scripts/` has `check_anchors.py texlabels.py patch_hunks.py`.
 
 ### Step 14. Install the skills for both agents
 
@@ -254,7 +255,7 @@ You do not write it from scratch: the template you copied in "Copy the helper fi
 **Option 1: let the agent fill it in (recommended).** Start your agent in the project (`claude`, or `winpty claude` on Windows; or `codex`), then paste:
 
 ```
-Read source/paperx_work.tex. Then fill in every <...> placeholder in CLAUDE.md and anchors.toml for this paper: project name, paper name, library prefix <your prefix>, the .tex file stem, the main theorems in order with their \label, the assumptions, and the kinds of general mathematics the proofs need (from the cited external results). Use 3 parallel workers. Delete the template comment block. Show me the filled-in Goal paragraph, theorem list and assumption list, and change nothing else in the files.
+Read source/paperx_work.tex. Then fill in every <...> placeholder in CLAUDE.md and anchors.toml for this paper: project name, paper name, library prefix <your prefix>, the .tex file stem, the main theorems in order with their \label, the assumptions, and the kinds of general mathematics the proofs need (from the cited external results). Delete the template comment block. Show me the filled-in Goal paragraph, theorem list and assumption list, and change nothing else in the files.
 ```
 
 Check what it shows you, especially the **theorem list and its order**. Then type `/exit`.
@@ -401,7 +402,7 @@ bash scripts/relay.sh
 
 Background, with an example graph: [dependency-graph.md](reference/dependency-graph.md).
 
-### Step 24. Prove a theorem
+### Step 24. Check a theorem's proof
 
 ```bash
 cp source/campaign_theorem.md source/campaign_thm1.md
@@ -501,7 +502,7 @@ cp source/campaign_theorem.md source/campaign_thm2.md     # fill in the theorem 
 bash scripts/campaign.sh thm2
 bash scripts/relay.sh
 ```
-Repeat Parts C (from "Prove a theorem") and D for each theorem. After the last one, see [after-verification.md](reference/after-verification.md).
+Repeat Parts C (from "Check a theorem's proof") and D for each theorem. After the last one, see [after-verification.md](reference/after-verification.md).
 
 **If you revise the paper** (new assumptions, restated theorems): put the new `.tex` in `source/` as `paperx_frozen_v2.tex`, fill in `source/campaign_rebase.md` (what changed), then `bash scripts/campaign.sh rebase` and `bash scripts/relay.sh`. The agent remaps the statements to your new labels, proves a bridge lemma from the new assumptions to the old ones, and restates the finished theorems as corollaries, without re-proving them.
 

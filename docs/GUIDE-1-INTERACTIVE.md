@@ -169,12 +169,13 @@ ls
    ```bash
    cp ../paper-to-lean/templates/lakefile.toml lakefile.toml
    ```
-4. Open `lakefile.toml` in any text editor (Notepad, VS Code) and change:
-   - `name = "paperxlean"` → your project name;
-   - `rev = "<mathlib tag, e.g. v4.xx.0>"` → `rev = "v4.37.0"` (your TAG);
-   - every `PaperX` → your library prefix, for example `GrowthPaper` (4 places, plus the `globs` line).
-
-   Save.
+4. Choose a **library prefix**: a capitalised name for your Lean libraries, for example `GrowthPaper` (toy run: `Toy`). Then fill in the template:
+   ```bash
+   P=GrowthPaper        # ← your prefix
+   sed -i "s/paperxlean/$(basename "$PWD")/; s/PaperX/$P/g; s/<mathlib tag, e.g. v4.xx.0>/$TAG/" lakefile.toml
+   grep -n 'name\|rev' lakefile.toml
+   ```
+   ✅ It shows your project name, `rev = "` followed by your TAG, and the four libraries `…Prob`, `…Model`, your prefix, `…Anchor`. (macOS: use `sed -i ''` instead of `sed -i`.)
 
 ### Step 10. Download Mathlib
 
@@ -186,9 +187,9 @@ lake exe cache get
 
 ### Step 11. Create the four libraries
 
-Replace `PaperX` with your prefix:
+Use the same prefix as in the step before (if you opened a new terminal, set it again):
 ```bash
-P=PaperX                      # ← your prefix, e.g. GrowthPaper
+P=GrowthPaper                 # ← your prefix
 for L in ${P}Prob ${P}Model ${P} ${P}Anchor; do mkdir -p $L; printf -- '-- root module; imports are added as modules are written\n' > $L.lean; done
 rm -rf Paperxlean Paperxlean.lean Main.lean   # sample library that lake new created (named after your project, first letter capital)
 lake build ${P}Prob ${P}Model ${P}
@@ -208,7 +209,7 @@ cp ../paper-to-lean/templates/anchors.toml .
 cp ../paper-to-lean/templates/CLAUDE.md .
 ls source scripts
 ```
-✅ `source/` has `patch_log.md decisions.md status.md milestone_TEMPLATE.md`; `scripts/` has `check_anchors.py texlabels.py patch_hunks.py`.
+✅ `source/` has `patch_log.md decisions.md status.md milestone_TEMPLATE.md` and the ready-made `campaign_*.md` files (used by the relay); `scripts/` has `check_anchors.py texlabels.py patch_hunks.py`.
 
 ### Step 13. Install the skills into the project
 
@@ -265,7 +266,7 @@ You do not write it from scratch: the template you copied in "Copy the helper fi
 **Option 1: let the agent fill it in (recommended).** Start your agent in the project (`claude`, or `winpty claude` on Windows; or `codex`), then paste:
 
 ```
-Read source/paperx_work.tex. Then fill in every <...> placeholder in CLAUDE.md and anchors.toml for this paper: project name, paper name, library prefix <your prefix>, the .tex file stem, the main theorems in order with their \label, the assumptions, and the kinds of general mathematics the proofs need (from the cited external results). Use 3 parallel workers. Delete the template comment block. Show me the filled-in Goal paragraph, theorem list and assumption list, and change nothing else in the files.
+Read source/paperx_work.tex. Then fill in every <...> placeholder in CLAUDE.md and anchors.toml for this paper: project name, paper name, library prefix <your prefix>, the .tex file stem, the main theorems in order with their \label, the assumptions, and the kinds of general mathematics the proofs need (from the cited external results). Delete the template comment block. Show me the filled-in Goal paragraph, theorem list and assumption list, and change nothing else in the files.
 ```
 
 Check what it shows you, especially the **theorem list and its order**. Then type `/exit`.
@@ -386,7 +387,7 @@ python .claude/skills/build-proof-dependency-graph/scripts/proof_depgraph.py --d
 
 More detail, with an example graph: [dependency-graph.md](reference/dependency-graph.md).
 
-### Step 21. Start proving
+### Step 21. Start checking the proofs
 
 Paste:
 
@@ -394,7 +395,7 @@ Paste:
 Continue per CLAUDE.md: prove the first theorem in the list, bottom-up through its closure in the dependency graph, with parallel workers, until its milestone. Do not stop before the milestone except as CLAUDE.md allows.
 ```
 
-✅ The agent plans, starts workers ("Agent: …"), builds, commits. From here on it runs by itself until the theorem is finished.
+✅ The agent plans, starts workers ("Agent: …"), builds, commits. It writes your proof of the first theorem in Lean, step by step, and Lean checks each step. From here on it runs by itself until the theorem is finished.
 
 ### Step 22. Leave it running
 
@@ -421,7 +422,7 @@ ls source | grep milestone                              # finished theorems
 | you closed the window or restarted | `claude --continue` (Windows: `winpty claude --continue`), then **PROMPTS.md, prompt 3** | `codex resume --last` (or a fresh `codex`), then **PROMPTS.md, prompt 11** |
 | a permission question | Yes for a normal build or check command, No for anything unexpected | (does not ask; refused commands are noted in `source/status.md`) |
 
-**Do not want to wait for a reset?** Switch agents: exit the one that is limited, start the other in the same folder and paste the handover prompt (**PROMPTS.md, prompt 11**). Everything it needs is on disk (commits and `source/status.md`). This needs Part B set up for both agents (skills for both, and the Codex step). After `setup_relay.sh` the shortcut is `bash scripts/go.sh codex` (or `claude`, or `gemini` with Google AI Pro/Ultra and the Antigravity CLI). If you do this often, use the relay instead: [GUIDE-2-RELAY.md](GUIDE-2-RELAY.md).
+**Do not want to wait for a reset?** Switch agents: exit the one that is limited, start the other in the same folder and paste the handover prompt (**PROMPTS.md, prompt 11**). Everything it needs is on disk (commits and `source/status.md`). This needs Part B set up for both agents (skills for both, and the Codex step). After you run `bash ../paper-to-lean/scripts/setup_relay.sh` once ([GUIDE-2, Step 17](GUIDE-2-RELAY.md#step-17-add-codex-and-the-relay-one-command)) the shortcut is `bash scripts/go.sh codex` (or `claude`, or `gemini` with Google AI Pro/Ultra and the Antigravity CLI). If you do this often, use the relay instead: [GUIDE-2-RELAY.md](GUIDE-2-RELAY.md).
 
 ### Step 25. When a theorem is finished (milestone)
 
