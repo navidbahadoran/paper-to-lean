@@ -1,4 +1,4 @@
-# 6. Building the dependency graph
+# Building the dependency graph
 
 The dependency graph is the map that the agent follows from the paper's main theorems down to Mathlib. This page explains what it is, how it is built (by the `build-proof-dependency-graph` skill), what files come out, and what you should check.
 
@@ -6,7 +6,7 @@ The dependency graph is the map that the agent follows from the paper's main the
 
 ---
 
-## 6.1 What a dependency graph is, by example
+## What a dependency graph is, by example
 
 Suppose paper X has:
 
@@ -35,7 +35,7 @@ thm:main2 ──► lem:A
 - **Leaves** are assumptions, definitions with no prerequisites, and external results (which become general-layer Lean work or Mathlib lookups).
 - The **closure** (or cone) of a root is everything reachable from it. That is exactly what must be proved for that theorem.
 
-## 6.2 What goes into it
+## What goes into it
 
 | Kind | What | Example |
 |---|---|---|
@@ -51,7 +51,7 @@ thm:main2 ──► lem:A
 
 **Source gaps.** If the paper *uses* a bridge it never proves ("it is standard that …", "by a similar argument"), the graph keeps it as a step with `NOTE: SOURCE_GAP: …`. These are where patches will come from later. Expect several in any long paper.
 
-## 6.3 The files it produces
+## The files it produces
 
 | File | Content |
 |---|---|
@@ -94,7 +94,7 @@ NOTE: -
 
 Every dependency has an `EDGE` line saying **where in the proof** it is used and why. That makes each edge checkable.
 
-## 6.4 How the skill builds it (what the agents actually do)
+## How the skill builds it (what the agents actually do)
 
 The skill runs in phases. The orchestrator does the bookkeeping; workers and reviewers are separate subagents.
 
@@ -126,19 +126,19 @@ python $S --db source/DEPGRAPH.md --json > source/depgraph.json     # optional e
 
 The graph is **ready** only when every root's closure is present, every node feeds a root, every inventory item is mapped or excluded, every node is reviewed, every edge has evidence, there are no cycles or disputes, and the dashboard is current.
 
-## 6.5 The prompt
+## The prompt
 
-The kick-off prompt (prompt 1 in [`prompts/PROMPTS.md`](../prompts/PROMPTS.md)) includes this phase. To run it on its own:
+The kick-off prompt (prompt 1 in [`prompts/PROMPTS.md`](../../prompts/PROMPTS.md)) includes this phase. To run it on its own:
 
 ```
 Use build-proof-dependency-graph. Roots: the frozen anchors in anchors.toml (<THEOREM LIST>). If the skill's linter needs a frozen-anchor manifest in its own JSON schema, generate source/frozen_manifest.json from anchors.toml and keep the two in sync. Copy the skill's DEPGRAPH.template.md and DEPGRAPH_COVERAGE.template.md to source/DEPGRAPH.md and source/DEPGRAPH_COVERAGE.md. Run phases 1-7: specification, full inventory of source/paperx_work.tex, parallel extraction by slices (at most 3 workers), single-writer merge with EDGE evidence, independent node reviews and one global adversarial review per root, then the linter with --require-reviewed --require-complete-coverage --require-initial-lean-status --require-all-reachable, --write-dashboard and --check. Export source/depgraph.json with --json. Report node and edge counts, closure size per root, external results, SOURCE_GAP nodes and excluded items. Then continue per CLAUDE.md.
 ```
 
-## 6.6 How long, and what it costs
+## How long, and what it costs
 
 For a 6,000-line paper with about 40 lemmas, expect about 200–300 nodes and 1–3 hours of agent time. Review is the expensive part, because every node is read twice. It pays off: the review finds wrong quantifier orders and hidden assumptions **before** any Lean is written.
 
-## 6.7 What you should look at (15 minutes)
+## What you should look at (15 minutes)
 
 Open the dashboard section of `source/DEPGRAPH.md` and check:
 
@@ -150,7 +150,7 @@ Open the dashboard section of `source/DEPGRAPH.md` and check:
 
 You do not need to approve the graph: the agent continues. But a gap or a circularity found here costs minutes to fix; found during proving, it costs hours.
 
-## 6.8 How the graph is used afterwards
+## How the graph is used afterwards
 
 - **Planning:** the orchestrator proves nodes in topological order (leaves first), and splits work so that workers get disjoint nodes.
 - **Status:** each node's `LEAN_STATUS` / `LEAN_REF` is updated as Lean declarations are proved. `source/status.md` reports, for example, "180 of 240 nodes closed".

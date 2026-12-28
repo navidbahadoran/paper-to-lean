@@ -1,8 +1,8 @@
-# 9. Carrying patches back to your manuscript
+# Carrying patches back to your manuscript
 
 The agent only edits its working copy. Your real manuscript changes only when you carry patches over, normally once per milestone.
 
-## 9.1 Get exact FIND/REPLACE pairs
+## Get exact FIND/REPLACE pairs
 
 The patch log describes each patch, but some entries describe the change in words rather than as exact LaTeX. The reliable source is the **diff between the frozen and working copies**:
 
@@ -17,7 +17,7 @@ It writes `source/patch_hunks.md` with, for each changed region:
 
 Match each hunk to its patch id with the line numbers in `source/patch_log.md`.
 
-## 9.2 Apply them
+## Apply them
 
 **Overleaf, with track changes** (recommended when co-authors review):
 1. Turn on Review → Track changes.
@@ -32,7 +32,7 @@ diff MANUSCRIPT.tex MANUSCRIPT_patched.tex | less
 
 **Or let an assistant do it.** Give Claude the hunk file and your manuscript and ask it to apply the APPLY hunks with track changes. In Overleaf this needs browser access. Ask it to verify that each FIND occurs exactly once before replacing, and to recompile.
 
-## 9.3 What to apply, and what to discuss first
+## What to apply, and what to discuss first
 
 | Severity | Default |
 |---|---|
@@ -40,7 +40,7 @@ diff MANUSCRIPT.tex MANUSCRIPT_patched.tex | less
 | MAJOR | read the reason; apply after you understand it; tell co-authors explicitly |
 | THEOREM | discuss with co-authors before applying. Put it in as a **separate, clearly marked proposal** (for example a primed copy, "Assumption 3′", next to the original), so it can be accepted or rejected as one unit |
 
-## 9.4 Keep the two copies aligned
+## Keep the two copies aligned
 
 After a batch, the working copy and your manuscript should differ only by:
 - patches you decided not to apply (note them in `source/decisions.md`);

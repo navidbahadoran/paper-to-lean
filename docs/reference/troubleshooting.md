@@ -1,4 +1,4 @@
-# 11. Troubleshooting
+# Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -18,5 +18,5 @@
 | A permission prompt for an odd command | not on the allow list | read it; allow once. Do not widen the allow list for one-off commands |
 | An auditor FAILs a statement | a mismatch with the paper | normal. The agent fixes the statement or patches the paper, and re-audits |
 | A worker proves a lemma under an extra hypothesis | it took a shortcut | the seal audit catches EXCESS binders. Ask for the hypothesis to be discharged |
-| "Not formalized: X" in a milestone | X is outside the theorem's cone, or is only a remark | decide: verify, label, or move ([10 section 10.3](10-after-verification.md#103-claims-outside-the-theorems)) |
+| "Not formalized: X" in a milestone | X is outside the theorem's cone, or is only a remark | decide: verify, label, or move ([10 section 10.3](after-verification.md#claims-outside-the-theorems)) |
 | You revised the paper mid-run | the copies are out of sync | finish the current milestone, then rebase (PROMPTS.md, prompt 7) |

@@ -20,7 +20,7 @@ copy_new() { if [ -e "$2" ]; then skip "$2"; else cp "$1" "$2" && ok "$2"; fi; }
 
 echo "Toolkit: $KIT"
 echo "Project: $PROJ"
-[ -f "$PROJ/CLAUDE.md" ] || { echo "No CLAUDE.md here. Run this from your project folder (after STEP-BY-STEP Part B)."; exit 1; }
+[ -f "$PROJ/CLAUDE.md" ] || { echo "No CLAUDE.md here. Run this from your project folder (after Part B of GUIDE-2-RELAY.md)."; exit 1; }
 [ "$PROJ" != "$KIT" ] || { echo "You are inside the toolkit. cd into your project folder first."; exit 1; }
 
 echo; echo "1. Files"
@@ -44,10 +44,10 @@ SK="$KIT/../LeanAutoformalizationSkills/scripts/install_skills.py"
 PY=python; command -v python >/dev/null 2>&1 || PY=python3
 if [ -d .agents/skills ]; then skip ".agents/skills"
 elif [ -f "$SK" ]; then $PY "$SK" --agent codex --project . >/dev/null && ok ".agents/skills installed" || bad "skill install failed: run  $PY $SK --agent codex --project .  and read the error"
-else bad "LeanAutoformalizationSkills not found next to the toolkit (STEP-BY-STEP Step 8)"; fi
+else bad "LeanAutoformalizationSkills not found next to the toolkit (GUIDE-2-RELAY.md, Step 8)"; fi
 
 echo; echo "3. Agents"
-command -v claude >/dev/null 2>&1 && ok "claude found: $(claude --version 2>/dev/null | head -1)" || bad "claude not found (STEP-BY-STEP Step 6)"
+command -v claude >/dev/null 2>&1 && ok "claude found: $(claude --version 2>/dev/null | head -1)" || bad "claude not found (GUIDE-2-RELAY.md, Step 6)"
 command -v codex  >/dev/null 2>&1 && ok "codex found: $(codex --version 2>/dev/null | head -1)"  || bad "codex not found: npm install -g @openai/codex, then run  codex  once to log in"
 if command -v agy >/dev/null 2>&1; then
   ok "agy found (Gemini, optional): $(agy --version 2>/dev/null | head -1)"

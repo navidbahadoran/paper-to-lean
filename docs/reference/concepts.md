@@ -1,4 +1,4 @@
-# 0. Overview: concepts, roles and what to expect
+# Concepts: the process, roles and what to expect
 
 ## The idea
 
@@ -55,10 +55,32 @@ Rename `Prob` to whatever fits your field (`Analysis`, `PDE`, `Graph`, …). The
 | Patches found | expect some in any long paper, mostly MINOR (a missing step or citation), occasionally MAJOR or THEOREM (a gap that changes a condition). Typical kinds: a constant defined circularly through the assumption that uses it, a step from sample to population quantities that is asserted but not shown, an argument that works on average but is used pointwise, a union bound over a set that grows with the sample |
 | Human time | setup (half a day), plus 15–60 minutes per milestone |
 
-The agent will often prove **more** than the paper states (for example "for every minimizer" where the paper says "the estimator"). Those become candidate upgrades to the paper: see [10-after-verification.md](10-after-verification.md).
+The agent will often prove **more** than the paper states (for example "for every minimizer" where the paper says "the estimator"). Those become candidate upgrades to the paper: see [after-verification.md](after-verification.md).
+
+## The whole process
+
+| # | You do | The agents do | Time |
+|---|---|---|---|
+| 1 | install the tools and agents, clone this toolkit and the skills (guide Part A) | — | 1–2 h, once per computer |
+| 2 | create the Lean project, copy the templates, put your paper in, fill in `CLAUDE.md` (guide Part B) | — | 45 min |
+| 3 | start the agent with the statements prompt or campaign | write the model and assumptions in Lean and each main theorem's statement; a separate auditor checks each against your LaTeX; freeze and hash them ([statements.md](statements.md)) | 1–3 h |
+| 4 | read and approve the statements (15 min) | — | — |
+| 5 | start the dependency-graph stage | build the graph of everything beneath those statements, with independent review ([dependency-graph.md](dependency-graph.md)) | 1–3 h |
+| 6 | check in occasionally | prove bottom-up: general tools → model → lemmas → theorem; patch the working copy of the paper when a step is wrong; commit after each green build ([autonomous-run.md](autonomous-run.md)) | hours per theorem |
+| 7 | at each milestone: read the report, decide on patches ([milestones.md](milestones.md)) | seal the theorem: no `sorry`, axiom check, kernel replay, independent seal audit; write the report and stop | 15–60 min of your time |
+| 8 | carry patches into your manuscript ([patches-to-paper.md](patches-to-paper.md)); start the next theorem | — | 15 min per batch |
+
+## What you will be asked to decide
+
+Almost nothing between milestones. At milestones:
+
+1. **Do the Lean statements say what you mean?** Read the statement table (5 minutes).
+2. **Which patches go into your real paper?** THEOREM and MAJOR patches need thought; MINOR ones are usually missing steps or citations.
+3. **Anything stronger?** If Lean proved more than the paper states, whether to upgrade the paper ([after-verification.md](after-verification.md)).
+4. **Next theorem**, or stop.
 
 ## What this does not do
 
 - It does not check claims that are not in a main theorem's cone: remarks, informal "the same argument shows" sentences, simulation sections, appendices that no theorem uses. If you want those checked, add them as extra anchors.
 - It does not check that the Lean statement is the *right* formalization beyond the auditors' judgement. Read the anchor files yourself: they are short.
-- It is not free. Long runs use a lot of model usage; see [01-setup.md](01-setup.md#pick-a-model-and-plan).
+- It is not free. Long runs use a lot of model usage; see [models-and-plans.md](models-and-plans.md#plan-and-usage-limits).

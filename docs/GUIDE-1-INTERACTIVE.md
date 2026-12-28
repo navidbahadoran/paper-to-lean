@@ -8,9 +8,17 @@ Follow the steps in order. Each step says **what to do**, the **exact command**,
 - Replace `paperx` with a short name for your paper: lowercase letters and digits only (for example `growthpaper`). The Lean project is then `paperxlean`.
 - *As of December 2026.* If a command fails, check the linked official page; install commands change over time.
 
+> **First time?** Run the whole guide once on the one-page toy paper in [`examples/toy-paper`](../examples/toy-paper/README.md) (about two hours of agent time). It checks your setup and shows every stage before you spend days on your own paper.
+
 ---
 
 ## Part A — Set up your computer (once, about 1–2 hours)
+
+> **Windows notes.**
+> - Run every command in **Git Bash**, not PowerShell or cmd.
+> - If an agent opens but typing does nothing, start it with `winpty` (`winpty claude`, `winpty codex`). For a permanent alias, point `winpty` at the npm copy: `alias codex='winpty "$(cygpath -u "$(npm prefix -g)")/codex.cmd"'`. A plain `alias codex='winpty codex'` can start an older copy bundled with the Codex desktop app.
+> - Install each agent **one way only**. After installing or updating, `type -a claude codex` must list the copy you installed first.
+> - Keep projects near the drive root (for example `D:\Programming`), so paths stay short.
 
 ### Step 1. Create a working folder
 
@@ -93,7 +101,7 @@ Pick **one**. You can add the other later.
 npm install -g @anthropic-ai/claude-code
 claude --version
 ```
-✅ A version number. If this fails, use the installer on <https://docs.claude.com/en/docs/claude-code/setup>.
+✅ A version number. If this fails, use the installer on <https://docs.claude.com/en/docs/claude-code/setup>. Use one install method only; `claude update` updates it later.
 
 **Log in.** You need a paid Claude plan with high usage; **Max** is recommended for long runs (<https://claude.ai>, Settings → Billing). Run `claude` (Windows: if typing does nothing, close it with Ctrl+C and run `winpty claude`), follow the login link in your browser, then type `/exit`.
 ✅ Next time you run `claude`, it opens without asking you to log in.
@@ -109,6 +117,8 @@ codex --version
 
 **Log in.** Run `codex`, follow the login link in your browser, then type `/exit`.
 ✅ Next time you run `codex`, it opens without asking you to log in.
+
+(Gemini, through Google's Antigravity CLI, can join later as a third agent in the relay: [GUIDE-2](GUIDE-2-RELAY.md#optional-add-gemini-as-a-third-agent).)
 
 ### Step 7. Clone the toolkit and the skills
 
@@ -230,6 +240,7 @@ ls .agents/skills
    cp source/paperx_frozen.tex source/paperx_work.tex
    ```
    (Windows example: `cp /c/Users/you/Downloads/paperx.tex source/paperx_frozen.tex`. From Overleaf: Menu → Download → Source, unzip, use the main `.tex`.)
+   Toy run: `cp ../paper-to-lean/examples/toy-paper/toy.tex source/toy_frozen.tex` (and use `toy` for `paperx` throughout).
 
 ✅ `ls source` shows `paperx_frozen.tex` and `paperx_work.tex`.
 
@@ -276,7 +287,7 @@ Delete the comment block at the top and save. In `anchors.toml` set `source`, `f
 
 **Theorem order.** Put first the theorem whose lemmas the others reuse (usually consistency or recovery). The agent proves the theorems in this order and stops after each one.
 
-More detail: [04-standing-rules.md](04-standing-rules.md).
+More detail: [standing-rules.md](reference/standing-rules.md).
 
 ### Step 16. Only if you use Codex: give it its rules and settings
 
@@ -373,7 +384,7 @@ python .claude/skills/build-proof-dependency-graph/scripts/proof_depgraph.py --d
 - **`SOURCE_GAP` nodes.** Steps your paper uses but never proves. These are where corrections will come from.
 - **Excluded items.** Results that no main theorem uses are never checked. Add them as extra theorems if you want them checked.
 
-More detail, with an example graph: [06-dependency-graph.md](06-dependency-graph.md).
+More detail, with an example graph: [dependency-graph.md](reference/dependency-graph.md).
 
 ### Step 21. Start proving
 
@@ -453,14 +464,14 @@ Open `source/patch_hunks.md`. For each **APPLY** item:
 
 Recompile. ✅ No errors.
 
-THEOREM and MAJOR patches: discuss with your co-authors first ([09-patches-back-to-paper.md](09-patches-back-to-paper.md#93-what-to-apply-and-what-to-discuss-first)).
+THEOREM and MAJOR patches: discuss with your co-authors first ([patches-to-paper.md](reference/patches-to-paper.md#what-to-apply-and-what-to-discuss-first)).
 
 ### Step 28. Next theorem
 
-Paste **PROMPTS.md, prompt 5** with your decisions from the milestone. The agent starts the next theorem in the list. Repeat Parts C (from "Leave it running") and D for each theorem. After the last one, see [10-after-verification.md](10-after-verification.md).
+Paste **PROMPTS.md, prompt 5** with your decisions from the milestone. The agent starts the next theorem in the list. Repeat Parts C (from "Leave it running") and D for each theorem. After the last one, see [after-verification.md](reference/after-verification.md).
 
 **If you revise the paper** (new assumptions, restated theorems): paste **PROMPTS.md, prompt 7** (rebase) at a milestone.
 
 ---
 
-Prompts: [prompts/PROMPTS.md](../prompts/PROMPTS.md). Background: [00-overview.md](00-overview.md) … [12-faq.md](12-faq.md). Problems: [11-troubleshooting.md](11-troubleshooting.md).
+Prompts: [prompts/PROMPTS.md](../prompts/PROMPTS.md). Background: [reference/](reference/README.md). Problems: [troubleshooting.md](reference/troubleshooting.md).

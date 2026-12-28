@@ -1,19 +1,19 @@
-# 10. After verification: upgrades, add-ons, publishing
+# After verification: upgrades, add-ons, publishing
 
-## 10.1 Upgrading the paper's statements
+## Upgrading the paper's statements
 
 Lean statements often come out **stronger** than the paper's wording, because Lean forces every quantifier to be explicit. Common cases:
 
 | Lean proves | Paper says | Upgrade |
 |---|---|---|
 | bounds hold for **every** minimizer / initialization / factorization | "let θ̂ be the estimator … there exists Q" | "computed from **any** minimizer …, and let … be **any** normalized factorization" |
-| a hypothesis is never used | lists it | restructure the assumptions (check all theorems first, see [08 section 8.4](08-milestones-and-sealing.md#84-reading-unused-hypothesis-correctly)) |
+| a hypothesis is never used | lists it | restructure the assumptions (check all theorems first, see [08 section 8.4](milestones.md#reading-unused-hypothesis-correctly)) |
 | a constant is explicit | "for some constants" | name the constants |
 | holds for any conditioning σ-field with property P | one specific σ-field | usually not worth stating; keep the paper's |
 
 Keep upgrades **short**: put the generality in the setup sentence ("any …") rather than adding paragraphs. Remove claims that the formalization did **not** establish (for example "the criterion has a unique local minimizer", if only convergence was proved).
 
-## 10.2 Add-on corollaries
+## Add-on corollaries
 
 To prove something extra about a sealed theorem without touching it:
 
@@ -23,14 +23,14 @@ Add-on to Theorem <n> (not a new milestone): prove in Lean that <claim>. Route: 
 
 Example: a remark that says "the iterative algorithm converges to the same limit from every starting point". If the convergence proof is already formalized, an add-on like this often takes under an hour, and the remark can then claim it as verified.
 
-## 10.3 Claims outside the theorems
+## Claims outside the theorems
 
 Results that no main theorem uses are never verified: general rate-condition appendices ("the following more general conditions also suffice"), finite-sample sections, remarks. For each one, decide:
 - **verify**: add an anchor and a small campaign;
 - **label it**: "not machine-checked" in the paper or the README;
 - **move it** to a supplement.
 
-## 10.4 Publishing
+## Publishing
 
 1. **Clean the repository:**
    - remove `.claude/`, `CLAUDE.md`, and working files in `source/` (status, decisions, graph JSON), or keep them in a separate `process/` folder if you want to document the process;
@@ -42,7 +42,7 @@ Results that no main theorem uses are never verified: general rate-condition app
 4. **Credits:** cite LeanAutoformalizationSkills, Mathlib and Lean; disclose AI assistance as your target journal requires.
 5. **Co-authors:** agree on all of the above.
 
-## 10.5 Archiving with a DOI
+## Archiving with a DOI
 
 A GitHub link can change; a DOI does not.
 
@@ -54,7 +54,7 @@ A GitHub link can change; a DOI does not.
 In the paper:
 > All theorems in this paper have been formally verified in the Lean 4 proof assistant; the formalization is available at https://doi.org/10.5281/zenodo.XXXXXXX.
 
-## 10.6 Reusing the general layer
+## Reusing the general layer
 
 `PaperXProb` contains general results that Mathlib lacked (for example mixing covariance inequalities, Fuk–Nagaev or Freedman bounds, matrix Bernstein, a Stein bound for local dependence). For your next paper:
 - copy or depend on that library instead of re-proving it;

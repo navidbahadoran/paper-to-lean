@@ -1,0 +1,60 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{assumption}{Assumption}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+
+\title{A note on least squares}
+\author{Toy example for paper-to-lean}
+\date{}
+
+\begin{document}
+\maketitle
+
+Let $n,k\ge 1$, let $X$ be a real $n\times k$ matrix and let $y\in\mathbb{R}^n$.
+For $v\in\mathbb{R}^m$ write $\|v\|^2=v^\top v$. Define
+\[
+\hat\beta=(X^\top X)^{-1}X^\top y .
+\]
+
+\begin{assumption}\label{a:rank}
+The matrix $X$ has rank $k$.
+\end{assumption}
+
+\begin{lemma}\label{lem:invertible}
+Under Assumption~\ref{a:rank}, the matrix $X^\top X$ is invertible.
+\end{lemma}
+
+\begin{proof}
+Let $v\in\mathbb{R}^k$ with $X^\top X v=0$. Then $\|Xv\|^2=v^\top X^\top X v=0$, so $Xv=0$.
+Since the $k$ columns of $X$ are linearly independent by Assumption~\ref{a:rank}, $v=0$.
+Hence the square matrix $X^\top X$ has trivial kernel and is invertible.
+\end{proof}
+
+\begin{theorem}\label{thm:normal}
+Under Assumption~\ref{a:rank}, $X^\top(y-X\hat\beta)=0$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:invertible},
+$X^\top X\hat\beta=X^\top X(X^\top X)^{-1}X^\top y=X^\top y$, which is the claim.
+\end{proof}
+
+\begin{theorem}\label{thm:ls}
+Under Assumption~\ref{a:rank}, for every $b\in\mathbb{R}^k$,
+\[
+\|y-X\hat\beta\|^2\le\|y-Xb\|^2,
+\]
+with equality if and only if $b=\hat\beta$.
+\end{theorem}
+
+\begin{proof}
+Write $y-Xb=(y-X\hat\beta)+X(\hat\beta-b)$. The cross term
+$2(\hat\beta-b)^\top X^\top(y-X\hat\beta)$ vanishes by Theorem~\ref{thm:normal}, so
+\[
+\|y-Xb\|^2=\|y-X\hat\beta\|^2+\|X(\hat\beta-b)\|^2\ge\|y-X\hat\beta\|^2 .
+\]
+Equality holds if and only if $X(\hat\beta-b)=0$, that is, if and only if $b=\hat\beta$.
+\end{proof}
+
+\end{document}
