@@ -2,9 +2,9 @@
 
 > **As of December 2026.** Tool versions, model names and plan limits change. Where a command fails, check the linked official page. The workflow does not depend on them.
 
-**paper-to-lean** is a step-by-step workflow for **machine-checking the theorems of your own mathematical paper in Lean 4**. AI coding agents (Claude Code, OpenAI Codex, optionally Gemini) write the Lean; you step in only at milestones. You do not need to know Lean.
+**paper-to-lean** is a step-by-step workflow that **checks the proofs in your own mathematical paper, step by step, in Lean 4**. It does not find proofs for you: it takes the theorems and proofs you wrote, has AI coding agents (Claude Code, OpenAI Codex, optionally Gemini) translate them into Lean, and lets Lean confirm every step. Where a step is wrong, missing or uses an assumption you did not cite, you get the exact place and a fix for your paper. You step in only at milestones and do not need to know Lean.
 
-It works for any paper whose main results are theorems with proofs (probability, statistics, econometrics, analysis, optimization, …).
+It works for any paper whose main results are theorems with written proofs (probability, statistics, econometrics, analysis, optimization, …).
 
 ## Start here
 
@@ -28,7 +28,7 @@ It works for any paper whose main results are theorems with proofs (probability,
 
 1. **Freezes the statements.** Each main theorem is written in Lean, checked against your LaTeX by an independent agent, and locked. You read and approve these few statements: this is where your judgment is essential.
 2. **Maps the paper.** A dependency graph of every lemma, definition, assumption and outside result the theorems rest on.
-3. **Proves bottom-up.** When a step of your proof is wrong or incomplete, the agent fixes its own copy of the paper and logs a patch (MINOR / MAJOR / THEOREM) instead of stopping to ask.
+3. **Checks your proofs step by step, bottom-up.** The agents follow your own arguments from the general tools up to each theorem. When a step of your proof is wrong or incomplete, the agent fixes its own copy of the paper and logs a patch (MINOR / MAJOR / THEOREM) instead of stopping to ask.
 4. **Seals each theorem.** No `sorry`, only the three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), a kernel replay and an independent audit; then a milestone report.
 5. **Brings the fixes back.** Exact FIND/REPLACE patches for your real manuscript.
 

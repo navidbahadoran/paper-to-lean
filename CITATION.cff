@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this workflow, please cite it as below."
-title: "paper-to-lean: an autonomous workflow for verifying the theorems of a mathematical paper in Lean 4"
+title: "paper-to-lean: an autonomous workflow for checking the proofs of a mathematical paper in Lean 4"
 authors:
   - family-names: Bahadoran
     given-names: Navid

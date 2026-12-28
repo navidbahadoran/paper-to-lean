@@ -5,7 +5,7 @@
 A mathematical paper is a dependency graph: each main theorem rests on lemmas, each lemma on other lemmas, definitions, assumptions and outside results (textbook inequalities, Mathlib facts). Verifying the paper means:
 
 1. **Stating** each main theorem in Lean, exactly as the paper means it.
-2. **Proving** it in Lean by walking its dependency graph from the bottom (general tools) to the top (the theorem).
+2. **Checking your proof** in Lean: translating the paper's own argument, step by step, along its dependency graph from the bottom (general tools) to the top (the theorem). The agents follow your proof; they do not look for a different one. Where your argument has a gap, they fill the missing step and log it as a patch.
 3. **Checking** that nothing was cheated: no `sorry`, no extra axioms, and statements still matching the paper.
 
 Step 2 is the bulk of the work: tens of thousands of lines of Lean. An AI agent can do most of it when it has good skills, strict standing rules and a clear stopping criterion. Steps 1 and 3 need independent checks, which are also run by agents, but separate ones that have not seen the proof work.
