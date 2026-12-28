@@ -17,9 +17,9 @@ Each guide goes from an empty computer to a verified theorem, one command at a t
 
 | Agent | Model | How to set it |
 |---|---|---|
-| Claude Code | Opus 5.6 (`claude-opus-5-6`) | `/model` interactively; `CLAUDE_MODEL=` for the relay |
+| Claude Code | Opus 5.6 (`claude-opus-5-6`) | `/model opus` interactively; `CLAUDE_MODEL=` for the relay |
 | Codex | GPT-6.2 Sol (`gpt-6.2-sol`), effort high | `.codex/config.toml`, or `CODEX_MODEL=` |
-| Gemini (optional, Antigravity CLI) | strongest in `agy models`, high effort | `GEMINI_MODEL=` |
+| Gemini (optional, Antigravity CLI `agy`) | Gemini 4 Carbon (`gemini-4-carbon-high`) | `GEMINI_MODEL=`; list yours with `agy models` |
 
 Details and the roles of orchestrator, workers and auditors: [docs/01-setup.md](docs/01-setup.md#the-roles-need-different-strength).
 
