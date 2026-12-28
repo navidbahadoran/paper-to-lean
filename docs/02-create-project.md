@@ -34,11 +34,12 @@ Pick a Mathlib release tag (prefer a recent one; list them with `git ls-remote -
    ```bash
    for L in PaperXProb PaperXModel PaperX PaperXAnchor; do
      mkdir -p $L
-     printf 'import Mathlib\n' > $L.lean
+     printf -- '-- root module; imports are added as modules are written\n' > $L.lean
    done
    lake build PaperXProb PaperXModel PaperX
+   printf 'import Mathlib\n' > MathlibCheck.lean && lake env lean MathlibCheck.lean && rm MathlibCheck.lean
    ```
-   A first build that only imports Mathlib should finish in about a minute. If it starts compiling Mathlib from scratch, the cache did not match: rerun `lake exe cache get`.
+   The build takes seconds; the Mathlib check about a minute. If either starts compiling Mathlib from scratch, the cache did not match: rerun `lake exe cache get`. Keep `import Mathlib` out of the root files: with it every build loads all of Mathlib.
 
 ## 2.3 Folders and helper files
 

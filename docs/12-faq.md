@@ -12,13 +12,13 @@ No, but it helps to read a Lean *statement*. You must be able to check that the 
 - The computer must stay **on and awake** while the agent runs. On a laptop, plug it in and turn off sleep.
 
 **How much does it cost?**
-It needs a paid Claude plan with high usage; a Max plan is recommended. A long paper uses the allowance heavily. Expect to hit the rolling usage limit on long days and to wait for resets. Nothing is lost when that happens. Check current plans at <https://support.claude.com>.
+It needs a paid Claude plan with high usage; a Max plan is recommended. A long paper uses the allowance heavily. Expect to hit the rolling usage limit on long days and to wait for resets. Nothing is lost when that happens. Check current plans at <https://support.claude.com>. The relay (Path 2) also needs a ChatGPT plan with Codex, and optionally Google AI Pro or Ultra for Gemini; it uses whichever has allowance left.
 
 **How long does it take?**
 Setup takes half a day, once. Then each main theorem takes roughly 3–12 hours of agent time, plus waits for usage resets, plus 15–60 minutes of your time at each milestone. A five-theorem, 6,000-line paper takes a few days.
 
 **My paper is unpublished. Is it safe to give it to the agent?**
-The agent sends your paper's text to Anthropic's servers to process it, as any use of Claude does. Read the data-use terms of your plan (<https://www.anthropic.com/legal>) and decide accordingly. The Lean project stays on your computer unless you push it somewhere; keep the GitHub repository **private** until publication.
+The agent sends your paper's text to its provider's servers to process it: Anthropic for Claude Code, OpenAI for Codex, Google for Gemini. Read the data-use terms of each plan you use and decide accordingly. The Lean project stays on your computer unless you push it somewhere; keep the GitHub repository **private** until publication.
 
 **Do my co-authors need to agree?**
 Yes, before you change the manuscript and before you publish the Lean project. Patches to the paper and statement upgrades are joint decisions. Check your target journal's policy on disclosing AI assistance.

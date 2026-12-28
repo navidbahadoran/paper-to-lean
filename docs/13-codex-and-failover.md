@@ -100,6 +100,6 @@ Settings at the top of the script: which agent starts, sleep times, and the exac
 
 ## 13.4 What changes in the rules
 
-`CLAUDE.md` mentions Claude models ("Orchestrator: Opus"). With two agents, read that section as "the strongest available model of the agent that is running". `templates/AGENTS.md` says so explicitly for Codex. Everything else (patching, audits, layers, sealing, milestones) is agent-neutral.
+`CLAUDE.md` mentions Claude models ("Orchestrator: Opus"). With Codex or Gemini, read that section as "the strongest available model of the agent that is running". `templates/AGENTS.md` says so explicitly for Codex. Everything else (patching, audits, layers, sealing, milestones) is agent-neutral.
 
-Record which agent did what: the handover prompt asks each agent to add `(agent: claude)` or `(agent: codex)` to its commit messages and status entries. That makes the history auditable if something looks odd later.
+Record which agent did what: the handover prompt asks each agent to add `(agent: claude)`, `(agent: codex)` or `(agent: gemini)` to its commit messages and status entries. That makes the history auditable if something looks odd later.

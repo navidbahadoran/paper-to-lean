@@ -1,6 +1,6 @@
 # Start here: verifying your paper X, from zero
 
-This page is a one-page overview of the whole process. **To actually do it, follow one of the two guides**, which give every command in order: [GUIDE-1-INTERACTIVE.md](GUIDE-1-INTERACTIVE.md) (one agent, you watch) or [GUIDE-2-RELAY.md](GUIDE-2-RELAY.md) (Claude Code and Codex unattended). [STEP-BY-STEP.md](STEP-BY-STEP.md) helps you choose. The numbered documents give the background.
+This page is a one-page overview of the whole process. **To actually do it, follow one of the two guides**, which give every command in order: [GUIDE-1-INTERACTIVE.md](GUIDE-1-INTERACTIVE.md) (one agent, you watch) or [GUIDE-2-RELAY.md](GUIDE-2-RELAY.md) (Claude Code and Codex, optionally Gemini, unattended). [STEP-BY-STEP.md](STEP-BY-STEP.md) helps you choose. The numbered documents give the background.
 
 ## Do I need to clone this repository?
 
@@ -32,7 +32,7 @@ For a second paper Y you create `paperylean/` the same way; the toolkit and skil
 | 2 | create the Lean project, pin Mathlib, copy templates and scripts, install the skills ([02](02-create-project.md)) | — | 30 min |
 | 3 | put your paper in as one `.tex` file, in two copies: frozen and working ([03](03-prepare-source.md)) | — | 15 min |
 | 4 | fill in `CLAUDE.md`: the paper's name, its main theorems in order, its assumptions ([04](04-standing-rules.md)) | — | 30 min |
-| 5 | start Claude Code, `/model opus`, paste the kick-off prompt | writes the model and assumptions in Lean; writes each main theorem's Lean statement; a separate auditor checks each one against your LaTeX; freezes and hashes them ([05](05-freeze-statements.md)) | 1–3 h |
+| 5 | start Claude Code, `/model opus` (Opus 5.6 from Claude Code 2.1.354), paste the kick-off prompt (relay: `bash scripts/campaign.sh statements && bash scripts/relay.sh`) | writes the model and assumptions in Lean; writes each main theorem's Lean statement; a separate auditor checks each one against your LaTeX; freezes and hashes them ([05](05-freeze-statements.md)) | 1–3 h |
 | 6 | (read the graph summary, 15 min) | builds the dependency graph of the whole paper beneath those statements, with independent review ([06](06-dependency-graph.md)) | 1–3 h |
 | 7 | check in occasionally; resume after usage limits | proves bottom-up: general tools → model → lemmas → theorem; patches its working copy of the paper when a proof step is wrong; commits after each green build ([07](07-autonomous-run.md)) | hours per theorem |
 | 8 | at each milestone: read the report, decide on patches ([08](08-milestones-and-sealing.md)) | seals the theorem: no `sorry`, axiom check, kernel replay, independent seal audit; writes the report and stops | 15–60 min of your time |

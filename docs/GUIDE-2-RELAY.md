@@ -1,8 +1,8 @@
-# Path 2 — Unattended: Claude Code and Codex in relay
+# Path 2 — Unattended: Claude Code, Codex (and optionally Gemini) in relay
 
-A script runs the two agents one after the other, in non-interactive mode. When one hits its usage limit the other continues from the commits. It stops by itself at each milestone, and you read the report. Nobody types prompts: each stage of the work is a short *campaign* file. To work with one agent and watch it instead, use [GUIDE-1-INTERACTIVE.md](GUIDE-1-INTERACTIVE.md).
+A script runs the agents one after the other, in non-interactive mode. When one hits its usage limit the next continues from the commits. It stops by itself at each milestone, and you read the report. Nobody types prompts: each stage of the work is a short *campaign* file. To work with one agent and watch it instead, use [GUIDE-1-INTERACTIVE.md](GUIDE-1-INTERACTIVE.md).
 
-You need **both** a Claude plan (Max recommended) and a ChatGPT/OpenAI plan with Codex.
+You need **both** a Claude plan (Max recommended) and a ChatGPT/OpenAI plan with Codex. A Google AI Pro or Ultra plan adds Gemini as an optional third agent ([below](#optional-add-gemini-as-a-third-agent)).
 
 Follow the steps in order. Each step says **what to do**, the **exact command**, and **what you should see** (✅). Do not skip the checks.
 
@@ -177,11 +177,14 @@ lake exe cache get
 Replace `PaperX` with your prefix:
 ```bash
 P=PaperX                      # ← your prefix, e.g. GrowthPaper
-for L in ${P}Prob ${P}Model ${P} ${P}Anchor; do mkdir -p $L; printf 'import Mathlib\n' > $L.lean; done
+for L in ${P}Prob ${P}Model ${P} ${P}Anchor; do mkdir -p $L; printf -- '-- root module; imports are added as modules are written\n' > $L.lean; done
 rm -rf Paperxlean Paperxlean.lean Main.lean   # sample library that lake new created (named after your project, first letter capital)
 lake build ${P}Prob ${P}Model ${P}
+printf 'import Mathlib\n' > MathlibCheck.lean && lake env lean MathlibCheck.lean && rm MathlibCheck.lean
 ```
-✅ It ends with `Build completed successfully`. It should take about a minute. If it starts compiling thousands of Mathlib files, stop it (Ctrl+C) and redo the "Download Mathlib" step.
+✅ The build ends with `Build completed successfully` in seconds, and the last line prints nothing within about a minute (Mathlib loads from the downloaded cache). If either starts compiling thousands of Mathlib files, stop it (Ctrl+C) and redo the "Download Mathlib" step.
+
+The root files stay without `import Mathlib` on purpose: with it, every build of every library loads all of Mathlib, which is slow and uses several GB of memory per process.
 
 ### Step 13. Copy the helper files from the toolkit
 
@@ -309,7 +312,26 @@ git commit -m "Project for paper X: Mathlib pin, layers, helper files, source"
 
 **The task is a file, not a command.** Each stage of the work is a *campaign*: a file `source/campaign_<name>.md` that says what to do and which milestone ends it. `bash scripts/campaign.sh <name>` makes it the current one. Ready-made campaigns are already in `source/`: `statements`, `depgraph`, `theorem` (a template you copy per theorem) and `rebase`.
 
-**One agent at a time.** While the relay runs, do not open Claude Code or Codex in this folder. To step in by hand, stop the relay first (Ctrl+C in its window).
+**One agent at a time.** While the relay runs, do not open Claude Code, Codex or Gemini in this folder. To step in by hand, stop the relay first (Ctrl+C in its window).
+
+**Choose the models.** Each agent runs the model you set when you start the relay; without a setting it uses its default. Recommended (December 2026; list what your account offers with `codex --help` and `agy models`):
+
+| Agent | Setting | Recommended |
+|---|---|---|
+| Claude Code | `CLAUDE_MODEL` (default `opus`) | `claude-opus-5-6` (needs Claude Code 2.1.354 or newer: `claude update`) |
+| Codex | `CODEX_MODEL`, or `model` and `model_reasoning_effort` in `.codex/config.toml` | `gpt-6.2-sol`, effort `high` |
+| Gemini | `GEMINI_MODEL` (default: chosen by Antigravity) | the strongest Gemini in `agy models`, at high effort (for example `gemini-4-carbon-high`) |
+
+```bash
+CLAUDE_MODEL=claude-opus-5-6 CODEX_MODEL=gpt-6.2-sol GEMINI_MODEL=gemini-4-carbon-high bash scripts/relay.sh
+```
+The first line of `source/relay.log` shows the models in use.
+
+**Step in by hand (interactive) on the same project.** Stop the relay, then start one agent with the handover prompt already typed. The same model settings apply:
+```bash
+bash scripts/go.sh claude          # or: codex, gemini
+```
+When you exit, `bash scripts/relay.sh` continues from the commits.
 
 ### Step 19. Freeze the statements of your main theorems
 
@@ -346,6 +368,7 @@ The last line of `source/relay.log` says why:
 | `claude could not start` / `codex could not start` / `gemini could not start` | the lines above it say why (login expired, unknown option). Run `claude`, `codex` or `agy` by hand once, fix it, start the relay again |
 | `gemini: some commands were refused by its permission policy` | Gemini's sandbox skipped a command (often `lake`). See *Optional: add Gemini* below |
 | no new line for hours, window still open | Ctrl+C, then start the relay again: the next agent keeps what was committed |
+| `codex --version` shows an older version than you installed | another `codex` comes first on your PATH (often the one bundled with the Codex desktop app, which updates only with the app). Run `type -a codex`. Put the npm folder first: `echo 'export PATH="$(cygpath -u "$(npm prefix -g)"):$PATH"' >> ~/.bashrc` and open a new terminal. If you use `alias codex='winpty codex'`, winpty searches the Windows PATH and still finds the app's copy: change the alias to `alias codex='winpty "$(cygpath -u "$(npm prefix -g)")/codex.cmd"'`. The relay itself is not affected by aliases |
 
 ### Step 22. Review the statements
 
@@ -415,6 +438,24 @@ Gemini runs as `agy -p --mode=auto`: it may edit files in the project and runs c
 ```
 
 The Antigravity quota on Google AI Pro is small, so expect Gemini to cover the gaps while the other two are limited rather than to do most of the work.
+
+---
+
+### Start over on a final version of the paper
+
+When the paper has changed so much that you want a fresh verification, keep the same project folder and clean it; do not create a new project.
+
+```bash
+git tag pre-fresh-$(date +%F)                         # the old work stays in git history
+git rm -r -q PaperXProb PaperXModel PaperX PaperXAnchor
+for L in PaperXProb PaperXModel PaperX PaperXAnchor; do printf -- '-- root module\n' > $L.lean; done
+cp /path/to/final.tex source/paperx_frozen.tex && cp source/paperx_frozen.tex source/paperx_work.tex
+cp ../paper-to-lean/templates/anchors.toml .           # fill in its [meta] block again
+cp ../paper-to-lean/templates/source/{status,patch_log,decisions}.md source/
+git rm -q source/milestone_[!T]*.md                    # old milestone reports (keeps milestone_TEMPLATE.md)
+```
+
+Then in `CLAUDE.md` update the theorem list and add one line: *earlier work is in git history (tag `pre-fresh-…`); do not read, check out or copy it*. Commit, and start with `bash scripts/campaign.sh statements`. The root files stay empty on purpose: `import Mathlib` in them makes every build load all of Mathlib.
 
 ---
 

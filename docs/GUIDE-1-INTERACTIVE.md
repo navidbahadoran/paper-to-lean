@@ -179,11 +179,14 @@ lake exe cache get
 Replace `PaperX` with your prefix:
 ```bash
 P=PaperX                      # ← your prefix, e.g. GrowthPaper
-for L in ${P}Prob ${P}Model ${P} ${P}Anchor; do mkdir -p $L; printf 'import Mathlib\n' > $L.lean; done
+for L in ${P}Prob ${P}Model ${P} ${P}Anchor; do mkdir -p $L; printf -- '-- root module; imports are added as modules are written\n' > $L.lean; done
 rm -rf Paperxlean Paperxlean.lean Main.lean   # sample library that lake new created (named after your project, first letter capital)
 lake build ${P}Prob ${P}Model ${P}
+printf 'import Mathlib\n' > MathlibCheck.lean && lake env lean MathlibCheck.lean && rm MathlibCheck.lean
 ```
-✅ It ends with `Build completed successfully`. It should take about a minute. If it starts compiling thousands of Mathlib files, stop it (Ctrl+C) and redo the "Download Mathlib" step.
+✅ The build ends with `Build completed successfully` in seconds, and the last line prints nothing within about a minute (Mathlib loads from the downloaded cache). If either starts compiling thousands of Mathlib files, stop it (Ctrl+C) and redo the "Download Mathlib" step.
+
+The root files stay without `import Mathlib` on purpose: with it, every build of every library loads all of Mathlib, which is slow and uses several GB of memory per process.
 
 ### Step 12. Copy the helper files from the toolkit
 
@@ -407,7 +410,7 @@ ls source | grep milestone                              # finished theorems
 | you closed the window or restarted | `claude --continue` (Windows: `winpty claude --continue`), then **PROMPTS.md, prompt 3** | `codex resume --last` (or a fresh `codex`), then **PROMPTS.md, prompt 11** |
 | a permission question | Yes for a normal build or check command, No for anything unexpected | (does not ask; refused commands are noted in `source/status.md`) |
 
-**Do not want to wait for a reset?** Switch agents: exit the one that is limited, start the other in the same folder and paste the handover prompt (**PROMPTS.md, prompt 11**). Everything it needs is on disk (commits and `source/status.md`). This needs Part B set up for both agents (skills for both, and the Codex step). If you do this often, use the relay instead: [GUIDE-2-RELAY.md](GUIDE-2-RELAY.md).
+**Do not want to wait for a reset?** Switch agents: exit the one that is limited, start the other in the same folder and paste the handover prompt (**PROMPTS.md, prompt 11**). Everything it needs is on disk (commits and `source/status.md`). This needs Part B set up for both agents (skills for both, and the Codex step). After `setup_relay.sh` the shortcut is `bash scripts/go.sh codex` (or `claude`, or `gemini` with Google AI Pro/Ultra and the Antigravity CLI). If you do this often, use the relay instead: [GUIDE-2-RELAY.md](GUIDE-2-RELAY.md).
 
 ### Step 25. When a theorem is finished (milestone)
 

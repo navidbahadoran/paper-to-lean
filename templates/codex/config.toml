@@ -2,7 +2,7 @@
 # (overrides ~/.codex/config.toml). Loaded only when the folder is trusted in Codex.
 # Restart Codex after editing.
 model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"   # "high" for hard proofs, "medium" to stretch the allowance
+model_reasoning_effort = "high"     # proofs need it; "medium" to stretch the allowance
 
 # Never stop to ask. Codex edits and builds inside the project sandbox; anything that
 # would leave it is refused, not asked, EXCEPT the commands allowed in .codex/rules/*.rules.

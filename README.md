@@ -13,6 +13,16 @@ It works for any paper whose main results are theorems with proofs (probability,
 
 Each guide goes from an empty computer to a verified theorem, one command at a time. Not sure? Start with the interactive guide; the same project can switch to the relay later. [Compare the two](#two-ways-to-run-it).
 
+## Models (December 2026)
+
+| Agent | Model | How to set it |
+|---|---|---|
+| Claude Code | Opus 5.6 (`claude-opus-5-6`) | `/model` interactively; `CLAUDE_MODEL=` for the relay |
+| Codex | GPT-6.2 Sol (`gpt-6.2-sol`), effort high | `.codex/config.toml`, or `CODEX_MODEL=` |
+| Gemini (optional, Antigravity CLI) | strongest in `agy models`, high effort | `GEMINI_MODEL=` |
+
+Details and the roles of orchestrator, workers and auditors: [docs/01-setup.md](docs/01-setup.md#the-roles-need-different-strength).
+
 ## What it does
 
 1. **Freezes the statements.** Each main theorem of your paper is written as a Lean statement, checked against your LaTeX by an independent agent, and locked (hashed). You read and approve these few statements: this is the one place your judgment is essential.
@@ -137,16 +147,16 @@ Options:
 ```bash
 AGENTS="claude codex" bash scripts/relay.sh                    # which agents rotate (default: claude codex gemini, if installed)
 CLAUDE_MODEL=opus CODEX_MODEL=<id> GEMINI_MODEL=<id> bash scripts/relay.sh   # model per agent (ids: codex --help, agy models)
-bash scripts/go.sh claude                                       # one agent by hand, handover prompt typed (also: codex, gemini)
+bash scripts/go.sh claude                                       # interactive: one agent by hand, handover prompt typed (also: codex, gemini)
 ```
 
 ## Starting over on a final version of the paper
 
-Keep the same project folder; clean it instead of creating a new one:
+Keep the same project folder; clean it instead of creating a new one (full steps: [GUIDE-2-RELAY.md](docs/GUIDE-2-RELAY.md#start-over-on-a-final-version-of-the-paper)):
 ```bash
 git tag pre-fresh-$(date +%F)                                   # old work stays in history
 git rm -r -q PaperXProb PaperXModel PaperX PaperXAnchor         # your four libraries
-for L in PaperXProb PaperXModel PaperX PaperXAnchor; do printf 'import Mathlib\n' > $L.lean; done
+for L in PaperXProb PaperXModel PaperX PaperXAnchor; do printf -- '-- root module\n' > $L.lean; done
 cp /path/to/final.tex source/paperx_frozen.tex && cp source/paperx_frozen.tex source/paperx_work.tex
 cp ../paper-to-lean/templates/anchors.toml .                 # then fill in its [meta] block
 cp ../paper-to-lean/templates/source/{status,patch_log,decisions}.md source/

@@ -114,7 +114,7 @@ Choosing the model is the decision that matters most for cost and success.
 
 | Role | Recommended | Why |
 |---|---|---|
-| **Orchestrator** (the main session) | **Claude Opus** (for example Opus 5.5) | reads the paper, designs statements, judges whether a proof step is wrong and how to patch it. This needs the strongest everyday reasoning |
+| **Orchestrator** (the main session) | **Claude Opus** (for example Opus 5.6, `claude-opus-5-6`) | reads the paper, designs statements, judges whether a proof step is wrong and how to patch it. This needs the strongest everyday reasoning |
 | **Workers** (subagents) | **Opus** for hard mathematical nodes (concentration inequalities, delicate limits); **Sonnet** for routine Lean writing, refactors and builds | Sonnet is cheaper and fast for mechanical work |
 | **Auditors** | **Opus** | they must catch subtle mismatches in quantifiers and hypotheses |
 

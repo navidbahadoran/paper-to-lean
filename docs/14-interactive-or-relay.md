@@ -37,11 +37,12 @@ cp $K/scripts/relay.sh $K/scripts/go.sh  scripts/
 lake exe cache get        # needs network once; agents run without it
 ```
 
-Check both agents start:
+Check the agents start:
 
 ```bash
 claude -p "say ok" </dev/null
 codex exec "say ok" </dev/null
+agy -p "say ok" </dev/null          # only if you use Gemini
 ```
 
 `CLAUDE.md` contains a "Commands in relay mode" section: one plain Bash command per call, no `timeout`, no `cd ... &&`, no PowerShell. This is what keeps non-interactive runs from being refused.
@@ -96,8 +97,8 @@ Example: after the author revises the paper, a *rebase* campaign. The new snapsh
 |---|---|---|
 | `... was read as a value of --allowedTools` | the prompt was swallowed by the tool list | the tool list must end with `"--"` (current `relay.sh` does) |
 | `<agent> hit its usage limit` | normal | relay switches agents |
-| `both agents limited: sleeping` | normal | waits, then retries |
+| `all agents limited: sleeping` | normal | waits, then retries |
 | `new milestone written: stopping` | campaign finished | read `source/milestone_*.md`, start the next campaign |
 | `source/blocker.md exists` | the agent needs you | read it, answer in `decisions.md`, delete it, restart |
-| `<agent> could not start` | bad flags or not logged in | run the agent by hand once (`claude`, `codex`) and fix login or flags |
+| `<agent> could not start` | bad flags or not logged in | run the agent by hand once (`claude`, `codex`, `agy`) and fix login or flags |
 | the agent keeps saying a command was refused | the command is not allow-listed | add it to `CLAUDE_CMD` in `relay.sh` (Claude) or `.codex/rules/` (Codex), or tell the agent the allowed form |
