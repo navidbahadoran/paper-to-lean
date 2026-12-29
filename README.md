@@ -64,7 +64,7 @@ Roles, plans and permissions: [models-and-plans.md](docs/reference/models-and-pl
 | [`examples/toy-paper/`](examples/toy-paper/README.md) | the practice paper and what to expect |
 | [`prompts/PROMPTS.md`](prompts/PROMPTS.md) | prompts for interactive runs: kick-off, resume, usage limits, next milestone, rebase, handover |
 | [`templates/`](templates/) | files copied into your project: `CLAUDE.md`, `AGENTS.md`, `.codex/` settings, `anchors.toml`, `lakefile.toml`, status, patch-log and milestone templates, campaigns |
-| [`scripts/`](scripts/) | `relay.sh`, `go.sh`, `campaign.sh`, `setup_relay.sh`, `check_anchors.py`, `texlabels.py`, `patch_hunks.py` |
+| [`scripts/`](scripts/) | `relay.sh`, `go.sh`, `campaign.sh`, `setup_relay.sh`, `audit.sh`, `check_anchors.py`, `texlabels.py`, `patch_hunks.py` |
 
 ## Credits
 

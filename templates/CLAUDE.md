@@ -44,9 +44,17 @@ Delete this comment afterwards.
 ## Layers (build bottom-up; every layer is its own `lean_lib`)
 
 1. **`<PaperX>Prob`: general mathematics, independent of the paper.** Search Mathlib first (lean-search-discovery) and reuse what exists. Write general, reusable statements; no paper notation here.
+   **Search order for Mathlib results:** (a) `exact?`, `apply?`, `rw?`, `simp?` in a scratch file checked with `lake env lean`; (b) Claude only: Loogle (`https://loogle.lean-lang.org/?q=…`) and LeanSearch (`https://leansearch.net`) with WebFetch. They index the current Mathlib, which can differ from the pinned version: confirm every name with `#check` locally before using it; (c) grep the pinned Mathlib sources under `../lean-common/packages/mathlib/Mathlib`.
 2. **`<PaperX>Model`:** the model, the definitions, the assumptions as Lean structures, and the estimators or constructions.
 3. **`<PaperX>`:** the paper's lemmas and theorems.
 4. **`<PaperX>Anchor`:** frozen statements only. Nothing in layers 1–3 may import it.
+
+## Files and imports (fewer rebuilds, faster checks)
+
+- **Import only what a file uses.** Import specific Mathlib modules, never `import Mathlib` as a whole: every check of a file loads its whole import closure, so a narrow import list makes each check faster. The root files of the four libraries import only their own modules.
+- **Use the Lean module system, as Mathlib does:** each new file starts with `module`; `public import` only for what the file's statements need, plain `import` for what only its proofs need; `@[expose]` on definitions whose bodies other files must unfold. See lean-orchestrator ("Lean module system") and lean-project-architecture (`references/module-system.md`).
+- **New lemmas go in new files.** Do not append to a file that many others import.
+- **Interfaces stay fixed.** Never change a public statement or definition in a committed file as part of ordinary work: an interface change is its own commit, made alone, and it fixes every consumer. Batch seals and interface changes.
 
 ## Workflow (lean-orchestrator)
 
@@ -66,7 +74,7 @@ Delete this comment afterwards.
 
 - **Orchestrator: Opus.** Do not use more expensive models unless the author says so.
 - **Workers:** Opus for hard mathematical nodes; Sonnet for routine Lean writing, refactoring and builds.
-- **Auditors:** Opus, always a fresh subagent.
+- **Auditors:** independent, and from a second model family when possible. If you are Claude, audit each statement you wrote with `bash scripts/audit.sh <anchor file> <label>` (Codex, read-only; last line `VERDICT: PASS` or `VERDICT: FAIL`) and record `statement_audit = "PASS <date>, codex"` in `anchors.toml`. If it prints `AUDIT-UNAVAILABLE`, or if you are Codex or Gemini, use a fresh subagent (Opus for Claude) or a fresh pass with no memory of writing the statement, as before, and record which. A FAIL from any auditor blocks the freeze.
 - **Parallel workers:** at most <3>.
 
 ## Sealing a theorem
@@ -106,7 +114,7 @@ Progress reports are not stopping points. If workers are still running, wait for
 ## Commands in relay mode (non-interactive runs)
 
 In relay runs (`claude -p`, `codex exec`) nobody can approve a command, so only the allow-listed tools work. Use the **Bash** tool (not PowerShell), one plain command per call:
-`lake build <target>`, `lake env lean <file>`, `git add <file> ...`, `git commit -m "..."`, `git status`, `python -I scripts/check_anchors.py`, and read-only commands (`ls`, `cat`, `grep`, `find`, `sed`, `head`, `tail`, `wc`, `diff`). Do not prefix commands with `timeout`, environment-variable assignments or `cd ... &&` chains; run from the project root. Give workers the same instruction. If a needed command is refused, record the exact command in `source/status.md` and continue with what is allowed.
+`lake build <target>`, `lake env lean <file>`, `git add <file> ...`, `git commit -m "..."`, `git status`, `python -I scripts/check_anchors.py`, `bash scripts/audit.sh <file> <label>` (Claude), WebFetch to loogle.lean-lang.org and leansearch.net (Claude), and read-only commands (`ls`, `cat`, `grep`, `find`, `sed`, `head`, `tail`, `wc`, `diff`). Do not prefix commands with `timeout`, environment-variable assignments or `cd ... &&` chains; run from the project root. Give workers the same instruction. If a needed command is refused, record the exact command in `source/status.md` and continue with what is allowed.
 
 ## Current campaign
 

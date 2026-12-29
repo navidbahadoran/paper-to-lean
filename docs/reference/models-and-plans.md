@@ -26,6 +26,8 @@ The orchestrator choice is also written into `CLAUDE.md`, so workers follow it (
 
 Codex and Gemini read `CLAUDE.md` through `AGENTS.md`; where it names Claude models they use "the strongest available model of the agent that is running".
 
+**Auditors from a second model family.** A statement written by Claude is audited by Codex with `bash scripts/audit.sh <anchor file> <label>` (read-only; it ends with `VERDICT: PASS` or `VERDICT: FAIL`). If Codex is not available, or the author is Codex or Gemini, a fresh subagent or a fresh pass audits it, as before.
+
 ## Plan and usage limits
 
 | You use | Plan |
@@ -61,7 +63,7 @@ Bash(python:*)
 
 | Agent | Allow list |
 |---|---|
-| Claude Code | `CLAUDE_CMD` in `scripts/relay.sh`: file tools, `lake`, `git`, `python` and read-only shell commands |
+| Claude Code | `CLAUDE_CMD` in `scripts/relay.sh`: file tools, `lake`, `git`, `python`, read-only shell commands, `bash scripts/audit.sh`, and web reads of loogle.lean-lang.org and leansearch.net (Mathlib search) |
 | Codex | `.codex/config.toml` (never ask, write only inside the project) and `.codex/rules/<project>.rules` (git without push, lake, the anchor checker) |
 | Gemini | `agy -p --mode=auto`; extra commands in `~/.gemini/antigravity-cli/settings.json` (see GUIDE-2, *Optional: add Gemini*) |
 

@@ -28,6 +28,7 @@ mkdir -p scripts .codex/rules source
 cp "$KIT/scripts/relay.sh" scripts/relay.sh && ok "scripts/relay.sh"
 cp "$KIT/scripts/go.sh"    scripts/go.sh    && ok "scripts/go.sh"
 cp "$KIT/scripts/campaign.sh" scripts/campaign.sh && ok "scripts/campaign.sh"
+cp "$KIT/scripts/audit.sh" scripts/audit.sh && ok "scripts/audit.sh"
 copy_new "$KIT/templates/AGENTS.md"                 AGENTS.md
 copy_new "$KIT/templates/handover.txt"              .codex/handover.txt
 copy_new "$KIT/templates/codex/config.toml"         .codex/config.toml

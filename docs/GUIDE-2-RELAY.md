@@ -345,6 +345,8 @@ bash scripts/go.sh claude          # or: codex, gemini
 ```
 When you exit, `bash scripts/relay.sh` continues from the commits.
 
+**Limits, sessions and audits.** When every agent has hit its limit, the relay reads the reset time from the limit messages and sleeps until the earliest one (30 minutes if none is given). After its first run, Codex resumes its own session instead of starting fresh; turn this off with `CODEX_RESUME=0 bash scripts/relay.sh`, and run no other Codex session on the computer while the relay runs. Claude has statements it wrote audited by Codex (`scripts/audit.sh`, read-only), so author and auditor are different models.
+
 ### Step 19. Freeze the statements of your main theorems
 
 ```bash
