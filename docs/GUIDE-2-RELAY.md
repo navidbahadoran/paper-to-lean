@@ -445,7 +445,7 @@ If you have Google AI Pro or Ultra, the relay can use Gemini as a third agent. O
 
 That is all: `relay.sh` adds Gemini to the rotation whenever `agy` is on your PATH, and tells it to follow `AGENTS.md`, like Codex.
 
-Gemini runs as `agy -p --mode=auto`: it may edit files in the project and runs commands inside its terminal sandbox. If the log shows `gemini: some commands were refused`, allow them once in `~/.gemini/antigravity-cli/settings.json`:
+Gemini runs as `agy --mode=auto -p <prompt>`: it may edit files in the project and runs commands inside its terminal sandbox. If the log shows `gemini: some commands were refused`, allow them once in `~/.gemini/antigravity-cli/settings.json`:
 
 ```json
 { "permissions": { "allow": ["command(lake)", "command(git)", "command(python)", "command(python3)"] } }

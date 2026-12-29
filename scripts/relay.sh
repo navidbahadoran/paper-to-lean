@@ -42,7 +42,7 @@ CODEX_RESUME_CMD=("${CODEX_CMD[@]}" resume --last)
 codex_started=0
 # Gemini (Antigravity CLI): headless print mode. --mode=auto approves workspace edits and runs commands
 # in the terminal sandbox; commands it may not run are skipped with a notice (see "soft-denied" below).
-GEMINI_CMD=(agy -p --mode=auto)
+GEMINI_CMD=(agy --mode=auto)   # options first: agy reads the argument right after -p as the prompt
 [ -n "$GEMINI_MODEL" ] && GEMINI_CMD+=(--model "$GEMINI_MODEL")
 
 HANDOVER_PROMPT='Handover per CLAUDE.md (Codex and Gemini: per AGENTS.md). Read source/status.md, git log --oneline -15 and git status. Uncommitted files are interrupted work from the previous agent: keep what builds, discard broken partial files, commit. Then continue the current campaign toward its milestone with at most 2 parallel workers. Tag commits with "(agent: @AGENT@)". Before you stop for any reason, commit everything that builds and update source/status.md.'
@@ -85,7 +85,7 @@ run_agent() {  # $1 = agent; prints output to a temp file, returns its path
             else
               "${CODEX_CMD[@]}" "$prompt" </dev/null >"$out" 2>&1
             fi ;;
-    gemini) "${GEMINI_CMD[@]}" "$prompt" </dev/null >"$out" 2>&1 ;;
+    gemini) "${GEMINI_CMD[@]}" -p "$prompt" </dev/null >"$out" 2>&1 ;;
   esac
   echo "$out"
 }

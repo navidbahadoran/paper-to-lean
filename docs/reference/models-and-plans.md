@@ -65,6 +65,6 @@ Bash(python:*)
 |---|---|
 | Claude Code | `CLAUDE_CMD` in `scripts/relay.sh`: file tools, `lake`, `git`, `python`, read-only shell commands, `bash scripts/audit.sh`, and web reads of loogle.lean-lang.org and leansearch.net (Mathlib search) |
 | Codex | `.codex/config.toml` (never ask, write only inside the project) and `.codex/rules/<project>.rules` (git without push, lake, the anchor checker) |
-| Gemini | `agy -p --mode=auto`; extra commands in `~/.gemini/antigravity-cli/settings.json` (see GUIDE-2, *Optional: add Gemini*) |
+| Gemini | `agy --mode=auto -p <prompt>`; extra commands in `~/.gemini/antigravity-cli/settings.json` (see GUIDE-2, *Optional: add Gemini*) |
 
 A refused command is not asked again: the agent records it in `source/status.md` and continues with what is allowed.

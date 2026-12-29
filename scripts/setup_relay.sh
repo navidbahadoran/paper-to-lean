@@ -67,7 +67,7 @@ if command -v codex >/dev/null 2>&1; then
   case "$out" in *ready*|*Ready*) ok "codex answers";; *) bad "codex: $out  (first time? run  codex  here once, log in, and trust this folder)";; esac
 fi
 if command -v agy >/dev/null 2>&1; then
-  out=$(agy -p "Reply with the single word ready." </dev/null 2>&1 | tail -3)
+  out=$(agy --mode=auto -p "Reply with the single word ready." </dev/null 2>&1 | tail -3)
   case "$out" in *ready*|*Ready*) ok "gemini (agy) answers";; *) bad "agy: $out  (first time? run  agy  here once and trust this folder)";; esac
 fi
 
