@@ -34,6 +34,8 @@ copy_new "$KIT/templates/handover.txt"              .codex/handover.txt
 mkdir -p .claude
 copy_new "$KIT/templates/mcp.json"                  .mcp.json
 copy_new "$KIT/templates/claude/settings.json"      .claude/settings.json
+mkdir -p .agents
+copy_new "$KIT/templates/mcp.json"                  .agents/mcp_config.json
 copy_new "$KIT/templates/codex/config.toml"         .codex/config.toml
 copy_new "$KIT/templates/codex/rules/project.rules" ".codex/rules/$NAME.rules"
 for f in "$KIT"/templates/source/campaign_*.md; do copy_new "$f" "source/$(basename "$f")"; done
@@ -51,7 +53,7 @@ elif [ -f "$SK" ]; then $PY "$SK" --agent codex --project . >/dev/null && ok ".a
 else bad "LeanAutoformalizationSkills not found next to the toolkit (GUIDE-2-RELAY.md, Step 8)"; fi
 
 echo; echo "3. Agents"
-command -v uvx >/dev/null 2>&1 && ok "uvx found (warm Lean checks via lean-lsp-mcp)" || printf '  [--]   uvx not found: agents fall back to cold `lake env lean` checks (install: pip install uv)\n'
+command -v uvx >/dev/null 2>&1 && ok "uvx found (warm Lean checks via lean-lsp-mcp)" || printf '  [--]   uvx not found: agents fall back to cold `lake env lean` checks (install uv system-wide: docs/GUIDE-2-RELAY.md, Warm Lean checks)\n'
 command -v claude >/dev/null 2>&1 && ok "claude found: $(claude --version 2>/dev/null | head -1)" || bad "claude not found (GUIDE-2-RELAY.md, Step 6)"
 command -v codex  >/dev/null 2>&1 && ok "codex found: $(codex --version 2>/dev/null | head -1)"  || bad "codex not found: npm install -g @openai/codex, then run  codex  once to log in"
 if command -v agy >/dev/null 2>&1; then

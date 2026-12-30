@@ -4,6 +4,13 @@
 |---|---|---|
 | `lake build` starts compiling Mathlib (hours) | cache mismatch, or the toolchain does not match the Mathlib tag | `lake exe cache get`; check that `lean-toolchain` equals Mathlib's for that tag |
 | `claude` ignores keystrokes in Git Bash | TTY issue on Windows | start with `winpty claude` |
+| `object file ... Batteries.olean ... does not exist` after `lake exe cache get` | the cache did not cover a dependency | `lake build Batteries`, then `lake build Mathlib` (both reuse the cache; minutes, not hours) |
+| A folder `D:\d\Programming\.elan` appears, or an agent downloads Lean again | `ELAN_HOME` set in the `/d/...` form; Windows programs misread it | `export ELAN_HOME=D:/Programming/.elan` and `export PATH="/d/Programming/.elan/bin:$PATH"` in `~/.bashrc`; delete `D:\d` |
+| `MCP startup failed: program not found` (Codex), or `lean-lsp` missing in `/mcp` | `uvx` not on PATH (for example uv installed inside a virtual environment) | install uv system-wide (GUIDE-2, *Warm Lean checks*), open a new terminal, `which uvx` |
+| PowerShell: "running scripts is disabled on this system" when installing uv | execution policy | run the installer with `-ExecutionPolicy ByPass` (GUIDE-2, *Warm Lean checks*) |
+| Codex shell: `detected dubious ownership` on Mathlib packages | Codex's Windows sandbox runs as another user | harmless; it affects only git commands inside Codex's own shell, not Lean checks or the relay's commits |
+| Skill install says "existing skills would be replaced" after cloning the project on another computer (Windows) | Git checked out the skill links as plain text files | `rm -rf .claude/skills .agents/skills` and run the skill install again (GUIDE-2, Steps 8 and 17); do not commit the changed links |
+| GitHub emails "CI failed" after you push the project | workflows from `lake new` | `git rm -r .github/workflows`, commit, push |
 | Login "expired" or loops | stale login | run `/login` again inside Claude Code; complete it in the browser within a few minutes |
 | The agent stops after every progress report | missing "Do not end your turn early" rule | add that section to `CLAUDE.md`; type `continue per CLAUDE.md` |
 | The prompt is back, no "Waiting for agents" line, no milestone | the orchestrator ended its turn early | `continue per CLAUDE.md` |

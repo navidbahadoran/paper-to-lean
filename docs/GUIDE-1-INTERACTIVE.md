@@ -16,7 +16,7 @@ Follow the steps in order. Each step says **what to do**, the **exact command**,
 
 > **Windows notes.**
 > - Run every command in **Git Bash**, not PowerShell or cmd.
-> - If an agent opens but typing does nothing, start it with `winpty` (`winpty claude`, `winpty codex`). For a permanent alias, point `winpty` at the npm copy: `alias codex='winpty "$(cygpath -u "$(npm prefix -g)")/codex.cmd"'`. A plain `alias codex='winpty codex'` can start an older copy bundled with the Codex desktop app.
+> - If an agent opens but typing does nothing, start it with `winpty` (`winpty claude`, `winpty codex`). For a permanent alias, point `winpty` at Codex's own `codex.exe` from npm (not `codex.cmd`, which breaks quoted prompts): `alias codex='winpty "$(ls "$(cygpath -u "$(npm prefix -g)")"/node_modules/@openai/codex/node_modules/@openai/codex-win32-*/vendor/*/bin/codex.exe | head -1)"'`. A plain `alias codex='winpty codex'` can start an older copy bundled with the Codex desktop app. After `setup_relay.sh` (GUIDE-2, Step 17), `bash scripts/go.sh codex` does this for you.
 > - Install each agent **one way only**. After installing or updating, `type -a claude codex` must list the copy you installed first.
 > - Keep projects near the drive root (for example `D:\Programming`), so paths stay short.
 
@@ -77,9 +77,11 @@ node --version
 
 Optional but recommended: keep Lean inside ROOT. Run this first, and **add the same line to the end of your `~/.bashrc`** (Windows Git Bash) or `~/.zshrc` (macOS) so it is permanent:
 ```bash
-export ELAN_HOME=/d/Programming/.elan        # Windows (adjust the drive)
-export ELAN_HOME=$HOME/programming/.elan     # macOS/Linux
+export ELAN_HOME=D:/Programming/.elan                                  # Windows: D:/ form, not /d/ (adjust the drive)
+export PATH="/d/Programming/.elan/bin:$PATH"                           # Windows: same folder, /d/ form
+export ELAN_HOME=$HOME/programming/.elan; export PATH="$ELAN_HOME/bin:$PATH"   # macOS/Linux
 ```
+On Windows, `ELAN_HOME` must be in the `D:/...` form: Lean and the agents are Windows programs and read `/d/Programming` as `D:\d\Programming`.
 
 Install:
 ```bash
@@ -191,7 +193,7 @@ Use the same prefix as in the step before (if you opened a new terminal, set it 
 ```bash
 P=GrowthPaper                 # ← your prefix
 for L in ${P}Prob ${P}Model ${P} ${P}Anchor; do mkdir -p $L; printf -- '-- root module; imports are added as modules are written\n' > $L.lean; done
-rm -rf Paperxlean Paperxlean.lean Main.lean   # sample library that lake new created (named after your project, first letter capital)
+rm -rf Paperxlean Paperxlean.lean Main.lean .github   # sample library and GitHub workflows that lake new created (named after your project, first letter capital)
 lake build ${P}Prob ${P}Model ${P}
 printf 'import Mathlib\n' > MathlibCheck.lean && lake env lean MathlibCheck.lean && rm MathlibCheck.lean
 ```
@@ -343,6 +345,7 @@ Then allow the commands it needs, once per project: type `/permissions`, choose 
 Bash(lake:*)
 Bash(git:*)
 Bash(python:*)
+mcp__lean-lsp
 ```
 (macOS/Linux: also `Bash(python3:*)`.) Save to **Project settings (local)**, press Esc. ✅ It can now build, commit and run the checker without asking; everything else still asks.
 
@@ -351,6 +354,12 @@ Bash(python:*)
 codex
 ```
 ✅ The header shows the model from `.codex/config.toml`. No permission step: `.codex/rules/` already allows git, lake and the checker, and Codex never stops to ask.
+
+**Warm Lean checks (recommended).** Install uv once, system-wide: `powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://astral.sh/uv/install.ps1 | iex"` on Windows, `curl -LsSf https://astral.sh/uv/install.sh | sh` on macOS/Linux; open a new terminal and check `which uvx`. Then, in the project:
+```bash
+mkdir -p .claude && cp ../paper-to-lean/templates/mcp.json .mcp.json && cp ../paper-to-lean/templates/claude/settings.json .claude/settings.json
+```
+Restart the agent; in Claude Code, `/mcp` lists `lean-lsp` as connected. The agent then checks files through one Lean server that keeps Mathlib loaded: seconds per check instead of 20–40 s. (Codex: run `setup_relay.sh` once, GUIDE-2 Step 17, which adds the Codex entry.)
 
 **Use one agent at a time in a folder.** Never have Claude Code and Codex open in the same project at once.
 

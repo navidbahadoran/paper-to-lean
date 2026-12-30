@@ -18,7 +18,7 @@ Follow the steps in order. Each step says **what to do**, the **exact command**,
 
 > **Windows notes.**
 > - Run every command in **Git Bash**, not PowerShell or cmd.
-> - If an agent opens but typing does nothing, start it with `winpty` (`winpty claude`, `winpty codex`). For a permanent alias, point `winpty` at the npm copy: `alias codex='winpty "$(cygpath -u "$(npm prefix -g)")/codex.cmd"'`. A plain `alias codex='winpty codex'` can start an older copy bundled with the Codex desktop app.
+> - If an agent opens but typing does nothing, start it with `winpty` (`winpty claude`, `winpty codex`). For a permanent alias, point `winpty` at Codex's own `codex.exe` from npm (not `codex.cmd`, which breaks quoted prompts): `alias codex='winpty "$(ls "$(cygpath -u "$(npm prefix -g)")"/node_modules/@openai/codex/node_modules/@openai/codex-win32-*/vendor/*/bin/codex.exe | head -1)"'`. A plain `alias codex='winpty codex'` can start an older copy bundled with the Codex desktop app. After Step 17, `bash scripts/go.sh codex` does this for you.
 > - Install each agent **one way only**. After installing or updating, `type -a claude codex` must list the copy you installed first.
 > - Keep projects near the drive root (for example `D:\Programming`), so paths stay short.
 
@@ -79,9 +79,11 @@ node --version
 
 Optional but recommended: keep Lean inside ROOT. Run this first, and **add the same line to the end of your `~/.bashrc`** (Windows Git Bash) or `~/.zshrc` (macOS) so it is permanent:
 ```bash
-export ELAN_HOME=/d/Programming/.elan        # Windows (adjust the drive)
-export ELAN_HOME=$HOME/programming/.elan     # macOS/Linux
+export ELAN_HOME=D:/Programming/.elan                                  # Windows: D:/ form, not /d/ (adjust the drive)
+export PATH="/d/Programming/.elan/bin:$PATH"                           # Windows: same folder, /d/ form
+export ELAN_HOME=$HOME/programming/.elan; export PATH="$ELAN_HOME/bin:$PATH"   # macOS/Linux
 ```
+On Windows, `ELAN_HOME` must be in the `D:/...` form: Lean and the agents are Windows programs and read `/d/Programming` as `D:\d\Programming`.
 
 Install:
 ```bash
@@ -189,7 +191,7 @@ Use the same prefix as in the step before (if you opened a new terminal, set it 
 ```bash
 P=GrowthPaper                 # ← your prefix
 for L in ${P}Prob ${P}Model ${P} ${P}Anchor; do mkdir -p $L; printf -- '-- root module; imports are added as modules are written\n' > $L.lean; done
-rm -rf Paperxlean Paperxlean.lean Main.lean   # sample library that lake new created (named after your project, first letter capital)
+rm -rf Paperxlean Paperxlean.lean Main.lean .github   # sample library and GitHub workflows that lake new created (named after your project, first letter capital)
 lake build ${P}Prob ${P}Model ${P}
 printf 'import Mathlib\n' > MathlibCheck.lean && lake env lean MathlibCheck.lean && rm MathlibCheck.lean
 ```
@@ -345,7 +347,16 @@ bash scripts/go.sh claude          # or: codex, gemini
 ```
 When you exit, `bash scripts/relay.sh` continues from the commits.
 
-**Warm Lean checks.** Install uv once (`pip install uv`). `setup_relay.sh` then adds `.mcp.json` and `.claude/settings.json` (Claude) and an `[mcp_servers.lean-lsp]` entry (Codex), so the agents check files through lean-lsp-mcp: one Lean server keeps Mathlib loaded, and a check takes seconds instead of the 20–40 s of a cold `lake env lean`. Gemini falls back to `lake env lean`.
+**Warm Lean checks.** Install uv once, system-wide (not inside a Python virtual environment):
+```bash
+powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://astral.sh/uv/install.ps1 | iex"   # Windows
+curl -LsSf https://astral.sh/uv/install.sh | sh                                                  # macOS/Linux
+```
+Open a new terminal; ✅ `which uvx` prints a path. `setup_relay.sh` then adds `.mcp.json` and `.claude/settings.json` (Claude), an `[mcp_servers.lean-lsp]` entry (Codex) and `.agents/mcp_config.json` (Gemini), so the agents check files through lean-lsp-mcp: one Lean server keeps Mathlib loaded, and a check takes seconds instead of the 20–40 s of a cold `lake env lean`. The first check of a session still takes about 40 s. Test:
+```bash
+claude -p "Use the lean-lsp tools to show the diagnostics of MathlibCheck.lean. Reply with the result only." --allowedTools "mcp__lean-lsp"
+```
+(Create `MathlibCheck.lean` first with `printf 'import Mathlib\n' > MathlibCheck.lean`, and delete it afterwards.) ✅ "no diagnostics".
 
 **Limits, sessions and audits.** When every agent has hit its limit, the relay reads the reset time from the limit messages and sleeps until the earliest one (30 minutes if none is given). After its first run, Codex resumes its own session instead of starting fresh; turn this off with `CODEX_RESUME=0 bash scripts/relay.sh`, and run no other Codex session on the computer while the relay runs. Claude has statements it wrote audited by Codex (`scripts/audit.sh`, read-only), so author and auditor are different models.
 
@@ -384,7 +395,7 @@ The last line of `source/relay.log` says why:
 | `claude could not start` / `codex could not start` / `gemini could not start` | the lines above it say why (login expired, unknown option). Run `claude`, `codex` or `agy` by hand once, fix it, start the relay again |
 | `gemini: some commands were refused by its permission policy` | Gemini's sandbox skipped a command (often `lake`). See *Optional: add Gemini* below |
 | no new line for hours, window still open | Ctrl+C, then start the relay again: the next agent keeps what was committed |
-| `codex --version` shows an older version than you installed | another `codex` comes first on your PATH (often the one bundled with the Codex desktop app, which updates only with the app). Run `type -a codex`. Put the npm folder first: `echo 'export PATH="$(cygpath -u "$(npm prefix -g)"):$PATH"' >> ~/.bashrc` and open a new terminal. If you use `alias codex='winpty codex'`, winpty searches the Windows PATH and still finds the app's copy: change the alias to `alias codex='winpty "$(cygpath -u "$(npm prefix -g)")/codex.cmd"'`. The relay itself is not affected by aliases |
+| `codex --version` shows an older version than you installed | another `codex` comes first on your PATH (often the one bundled with the Codex desktop app, which updates only with the app). Run `type -a codex`. Put the npm folder first: `echo 'export PATH="$(cygpath -u "$(npm prefix -g)"):$PATH"' >> ~/.bashrc` and open a new terminal. If you use `alias codex='winpty codex'`, winpty searches the Windows PATH and still finds the app's copy: change the alias to the one in the *Windows notes* at the top (it points at npm's `codex.exe`). The relay itself is not affected by aliases |
 
 ### Step 22. Review the statements
 
@@ -447,11 +458,15 @@ If you have Google AI Pro or Ultra, the relay can use Gemini as a third agent. O
 
 That is all: `relay.sh` adds Gemini to the rotation whenever `agy` is on your PATH, and tells it to follow `AGENTS.md`, like Codex.
 
-Gemini runs as `agy --mode=auto -p <prompt>`: it may edit files in the project and runs commands inside its terminal sandbox. If the log shows `gemini: some commands were refused`, allow them once in `~/.gemini/antigravity-cli/settings.json`:
+Gemini runs as `agy --mode=auto -p <prompt>`: it may edit files in the project and runs commands inside its terminal sandbox. If the log shows `gemini: some commands were refused`, allow them once in `~/.gemini/antigravity-cli/settings.json` (the file may not exist yet; create it):
 
-```json
+```bash
+mkdir -p ~/.gemini/antigravity-cli
+cat > ~/.gemini/antigravity-cli/settings.json <<'EOF'
 { "permissions": { "allow": ["command(lake)", "command(git)", "command(python)", "command(python3)"] } }
+EOF
 ```
+If that file already exists, add the four entries to its `allow` list instead of overwriting it.
 
 The Antigravity quota on Google AI Pro is small, so expect Gemini to cover the gaps while the other two are limited rather than to do most of the work.
 
