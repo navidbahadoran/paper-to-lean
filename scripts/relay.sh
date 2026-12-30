@@ -31,7 +31,7 @@ CLAUDE_CMD=(claude -p --continue --model "$CLAUDE_MODEL" --allowedTools "Read" "
   "Bash(lake:*)" "Bash(git:*)" "Bash(python:*)" "Bash(python3:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" \
   "Bash(tail:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(sed:*)" "Bash(wc:*)" "Bash(mkdir:*)" "Bash(cp:*)" "Bash(mv:*)" \
   "Bash(cd:*)" "Bash(echo:*)" "Bash(printf:*)" "Bash(sort:*)" "Bash(uniq:*)" "Bash(diff:*)" "Bash(touch:*)" "PowerShell" \
-  "Bash(bash scripts/audit.sh:*)" "WebFetch(domain:loogle.lean-lang.org)" "WebFetch(domain:leansearch.net)" "--")
+  "Bash(bash scripts/audit.sh:*)" "mcp__lean-lsp" "WebFetch(domain:loogle.lean-lang.org)" "WebFetch(domain:leansearch.net)" "--")
 # Codex: non-interactive exec; approvals and sandbox come from the project .codex/config.toml.
 # After its first run in this relay, Codex resumes its own last session (`codex exec resume --last`),
 # so it does not re-read the rules and the status from scratch each time. Run no other Codex session

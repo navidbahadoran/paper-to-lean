@@ -62,6 +62,7 @@ Delete this comment afterwards.
 - **Order:** freeze top-down, prove bottom-up. Theorems in this order: <THEOREM LIST>. Prove the general-layer and model nodes each theorem needs before that theorem's own nodes.
 - **Workers:** run parallel workers on disjoint files, with one integrator (you) who builds. Give each worker the exact statement it must prove, the files it may touch, and the build command.
 - **Reduce, then discharge:** for a large theorem, first prove it from a short list of named inputs (`thm_foo_of_inputs`). Then prove each input from the theorem's hypotheses. Track the open inputs in `source/status.md`.
+- **Checking Lean while you work:** use the lean-lsp MCP tools (diagnostics, goal states) on the file you are editing. Its Lean server keeps Mathlib loaded, so a check takes seconds instead of the ~25 s of a cold `lake env lean <file>`. Use `lake env lean <file>` only when the lean-lsp tools are not available (for example in Gemini). `lake build` remains the gate after each worker and before each commit. Give workers the same instruction.
 - **After each worker:**
   1. `lake build`;
   2. `python -I scripts/check_anchors.py`;
@@ -114,7 +115,7 @@ Progress reports are not stopping points. If workers are still running, wait for
 ## Commands in relay mode (non-interactive runs)
 
 In relay runs (`claude -p`, `codex exec`) nobody can approve a command, so only the allow-listed tools work. Use the **Bash** tool (not PowerShell), one plain command per call:
-`lake build <target>`, `lake env lean <file>`, `git add <file> ...`, `git commit -m "..."`, `git status`, `python -I scripts/check_anchors.py`, `bash scripts/audit.sh <file> <label>` (Claude), WebFetch to loogle.lean-lang.org and leansearch.net (Claude), and read-only commands (`ls`, `cat`, `grep`, `find`, `sed`, `head`, `tail`, `wc`, `diff`). Do not prefix commands with `timeout`, environment-variable assignments or `cd ... &&` chains; run from the project root. Give workers the same instruction. If a needed command is refused, record the exact command in `source/status.md` and continue with what is allowed.
+`lake build <target>`, `lake env lean <file>`, `git add <file> ...`, `git commit -m "..."`, `git status`, `python -I scripts/check_anchors.py`, `bash scripts/audit.sh <file> <label>` (Claude), the lean-lsp MCP tools, WebFetch to loogle.lean-lang.org and leansearch.net (Claude), and read-only commands (`ls`, `cat`, `grep`, `find`, `sed`, `head`, `tail`, `wc`, `diff`). Do not prefix commands with `timeout`, environment-variable assignments or `cd ... &&` chains; run from the project root. Give workers the same instruction. If a needed command is refused, record the exact command in `source/status.md` and continue with what is allowed.
 
 ## Current campaign
 

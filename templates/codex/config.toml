@@ -12,3 +12,10 @@ sandbox_mode = "workspace-write"
 
 [sandbox_workspace_write]
 network_access = false
+
+# Warm Lean checks: lean-lsp-mcp keeps one Lean server (with Mathlib loaded) running and gives
+# diagnostics and goal states per file in a few seconds, instead of a cold `lake env lean` (~25 s).
+# Needs uv (`pip install uv`).
+[mcp_servers.lean-lsp]
+command = "uvx"
+args = ["lean-lsp-mcp"]
