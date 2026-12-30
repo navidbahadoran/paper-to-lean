@@ -67,15 +67,15 @@ python3 --version       # macOS/Linux
 
 Download the **LTS** version from <https://nodejs.org> and install it with the default options.
 
-Check:
+**Close the terminal and open a new one** (a terminal opened before the install does not see Node). Check:
 ```bash
 node --version
 ```
-✅ `v20` or higher.
+✅ `v20` or higher. Windows, if "command not found" in a new Git Bash: `echo 'export PATH="/c/Program Files/nodejs:$HOME/AppData/Roaming/npm:$PATH"' >> ~/.bashrc`, then open a new terminal.
 
 ### Step 5. Install Lean (through elan)
 
-Optional but recommended: keep Lean inside ROOT. Run this first, and **add the same line to the end of your `~/.bashrc`** (Windows Git Bash) or `~/.zshrc` (macOS) so it is permanent:
+Keep Lean inside ROOT. Add these lines **to the end of your `~/.bashrc`** (Windows Git Bash) or `~/.zshrc` (macOS), one set for your system, then run `source ~/.bashrc` (or `source ~/.zshrc`):
 ```bash
 export ELAN_HOME=D:/Programming/.elan                                  # Windows: D:/ form, not /d/ (adjust the drive)
 export PATH="/d/Programming/.elan/bin:$PATH"                           # Windows: same folder, /d/ form
@@ -91,7 +91,14 @@ curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf 
 ```bash
 elan --version
 ```
-✅ `elan 4.x` or similar. If "command not found": see <https://lean-lang.org/install/>.
+✅ `elan 4.x` or similar, and `echo $ELAN_HOME` prints the folder you chose. If "command not found": check the lines in `~/.bashrc`, or see <https://lean-lang.org/install/>.
+
+**Also install uv** (it runs the warm Lean checker, lean-lsp-mcp, that the agents use to check files in seconds). Install it system-wide, not inside a Python virtual environment (run `deactivate` first if your prompt shows one):
+```bash
+powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://astral.sh/uv/install.ps1 | iex"   # Windows
+curl -LsSf https://astral.sh/uv/install.sh | sh                                                  # macOS/Linux
+```
+Open a new terminal. ✅ `which uvx` prints a path (Windows: `/c/Users/<you>/.local/bin/uvx`). If not: `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc` and open a new terminal.
 
 ### Step 6. Install your agent and log in
 
@@ -103,7 +110,7 @@ Pick **one**. You can add the other later.
 npm install -g @anthropic-ai/claude-code
 claude --version
 ```
-✅ A version number. If this fails, use the installer on <https://docs.claude.com/en/docs/claude-code/setup>. Use one install method only; `claude update` updates it later.
+✅ A version number. If npm warns that install scripts were not run, repeat with `npm install -g @anthropic-ai/claude-code --allow-scripts=@anthropic-ai/claude-code`. If this fails, use the installer on <https://docs.claude.com/en/docs/claude-code/setup>. Use one install method only; `claude update` updates it later.
 
 **Log in.** You need a paid Claude plan with high usage; **Max** is recommended for long runs (<https://claude.ai>, Settings → Billing). Run `claude` (Windows: if typing does nothing, close it with Ctrl+C and run `winpty claude`), follow the login link in your browser, then type `/exit`.
 ✅ Next time you run `claude`, it opens without asking you to log in.
@@ -185,7 +192,7 @@ ls
 lake update
 lake exe cache get
 ```
-✅ The first command downloads Mathlib's source (a few minutes); the second downloads the compiled files (a few minutes). If `lake exe cache get` says files are missing, run it again.
+✅ The first command downloads Mathlib's source (a few minutes); the second downloads the compiled files (a few minutes). If `lake exe cache get` says files are missing, run it again. If a later build says `Batteries.olean ... does not exist`, run `lake build Batteries` and then `lake build Mathlib` (both reuse the cache).
 
 ### Step 11. Create the four libraries
 
@@ -232,6 +239,8 @@ ls .agents/skills
 (macOS/Linux: `python3` instead of `python`.)
 
 ✅ About 12 folders: `lean-workflow`, `lean-orchestrator`, `lean-statement-audit`, `build-proof-dependency-graph`, …
+
+Windows: the skills are installed as links; if the install reports a link or permission error, turn on **Developer Mode** (Settings → System → For developers) and run it again.
 
 ### Step 14. Put your paper in
 
@@ -355,7 +364,7 @@ codex
 ```
 ✅ The header shows the model from `.codex/config.toml`. No permission step: `.codex/rules/` already allows git, lake and the checker, and Codex never stops to ask.
 
-**Warm Lean checks (recommended).** Install uv once, system-wide: `powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://astral.sh/uv/install.ps1 | iex"` on Windows, `curl -LsSf https://astral.sh/uv/install.sh | sh` on macOS/Linux; open a new terminal and check `which uvx`. Then, in the project:
+**Warm Lean checks (recommended).** With uv installed (Step 5), run in the project:
 ```bash
 mkdir -p .claude && cp ../paper-to-lean/templates/mcp.json .mcp.json && cp ../paper-to-lean/templates/claude/settings.json .claude/settings.json
 ```

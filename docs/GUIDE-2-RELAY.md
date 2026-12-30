@@ -69,15 +69,15 @@ python3 --version       # macOS/Linux
 
 Download the **LTS** version from <https://nodejs.org> and install it with the default options.
 
-Check:
+**Close the terminal and open a new one** (a terminal opened before the install does not see Node). Check:
 ```bash
 node --version
 ```
-✅ `v20` or higher.
+✅ `v20` or higher. Windows, if "command not found" in a new Git Bash: `echo 'export PATH="/c/Program Files/nodejs:$HOME/AppData/Roaming/npm:$PATH"' >> ~/.bashrc`, then open a new terminal.
 
 ### Step 5. Install Lean (through elan)
 
-Optional but recommended: keep Lean inside ROOT. Run this first, and **add the same line to the end of your `~/.bashrc`** (Windows Git Bash) or `~/.zshrc` (macOS) so it is permanent:
+Keep Lean inside ROOT. Add these lines **to the end of your `~/.bashrc`** (Windows Git Bash) or `~/.zshrc` (macOS), one set for your system, then run `source ~/.bashrc` (or `source ~/.zshrc`):
 ```bash
 export ELAN_HOME=D:/Programming/.elan                                  # Windows: D:/ form, not /d/ (adjust the drive)
 export PATH="/d/Programming/.elan/bin:$PATH"                           # Windows: same folder, /d/ form
@@ -93,7 +93,14 @@ curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf 
 ```bash
 elan --version
 ```
-✅ `elan 4.x` or similar. If "command not found": see <https://lean-lang.org/install/>.
+✅ `elan 4.x` or similar, and `echo $ELAN_HOME` prints the folder you chose. If "command not found": check the lines in `~/.bashrc`, or see <https://lean-lang.org/install/>.
+
+**Also install uv** (it runs the warm Lean checker, lean-lsp-mcp, that the agents use to check files in seconds). Install it system-wide, not inside a Python virtual environment (run `deactivate` first if your prompt shows one):
+```bash
+powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://astral.sh/uv/install.ps1 | iex"   # Windows
+curl -LsSf https://astral.sh/uv/install.sh | sh                                                  # macOS/Linux
+```
+Open a new terminal. ✅ `which uvx` prints a path (Windows: `/c/Users/<you>/.local/bin/uvx`). If not: `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc` and open a new terminal.
 
 ### Step 6. Install Claude Code and log in
 
@@ -101,7 +108,7 @@ elan --version
 npm install -g @anthropic-ai/claude-code
 claude --version
 ```
-✅ A version number. If this fails, use the installer on <https://docs.claude.com/en/docs/claude-code/setup>. Use one install method only; `claude update` updates it later.
+✅ A version number. If npm warns that install scripts were not run, repeat with `npm install -g @anthropic-ai/claude-code --allow-scripts=@anthropic-ai/claude-code`. If this fails, use the installer on <https://docs.claude.com/en/docs/claude-code/setup>. Use one install method only; `claude update` updates it later.
 
 **Log in.** You need a paid Claude plan with high usage; **Max** is recommended for long runs (<https://claude.ai>, Settings → Billing). Run `claude` (Windows: if typing does nothing, close it with Ctrl+C and run `winpty claude`), follow the login link in your browser, then type `/exit`.
 ✅ Next time you run `claude`, it opens without asking you to log in.
@@ -183,7 +190,7 @@ ls
 lake update
 lake exe cache get
 ```
-✅ The first command downloads Mathlib's source (a few minutes); the second downloads the compiled files (a few minutes). If `lake exe cache get` says files are missing, run it again.
+✅ The first command downloads Mathlib's source (a few minutes); the second downloads the compiled files (a few minutes). If `lake exe cache get` says files are missing, run it again. If a later build says `Batteries.olean ... does not exist`, run `lake build Batteries` and then `lake build Mathlib` (both reuse the cache).
 
 ### Step 12. Create the four libraries
 
@@ -218,7 +225,7 @@ python ../LeanAutoformalizationSkills/scripts/install_skills.py --agent claude -
 python ../LeanAutoformalizationSkills/scripts/install_skills.py --agent codex --project .
 ls .claude/skills .agents/skills
 ```
-(macOS/Linux: `python3` instead of `python`. Add `--dry-run` first to see what it will do.)
+(macOS/Linux: `python3` instead of `python`. Add `--dry-run` first to see what it will do. Windows: the skills are installed as links; if it reports a link or permission error, turn on **Developer Mode** (Settings → System → For developers) and run it again.)
 
 ✅ Both folders list about 12 skills: `lean-workflow`, `lean-orchestrator`, `lean-statement-audit`, `build-proof-dependency-graph`, …
 
@@ -347,12 +354,7 @@ bash scripts/go.sh claude          # or: codex, gemini
 ```
 When you exit, `bash scripts/relay.sh` continues from the commits.
 
-**Warm Lean checks.** Install uv once, system-wide (not inside a Python virtual environment):
-```bash
-powershell -NoProfile -ExecutionPolicy ByPass -Command "irm https://astral.sh/uv/install.ps1 | iex"   # Windows
-curl -LsSf https://astral.sh/uv/install.sh | sh                                                  # macOS/Linux
-```
-Open a new terminal; ✅ `which uvx` prints a path. `setup_relay.sh` then adds `.mcp.json` and `.claude/settings.json` (Claude), an `[mcp_servers.lean-lsp]` entry (Codex) and `.agents/mcp_config.json` (Gemini), so the agents check files through lean-lsp-mcp: one Lean server keeps Mathlib loaded, and a check takes seconds instead of the 20–40 s of a cold `lake env lean`. The first check of a session still takes about 40 s. Test:
+**Warm Lean checks.** With uv installed (Step 5), `setup_relay.sh` then adds `.mcp.json` and `.claude/settings.json` (Claude), an `[mcp_servers.lean-lsp]` entry (Codex) and `.agents/mcp_config.json` (Gemini), so the agents check files through lean-lsp-mcp: one Lean server keeps Mathlib loaded, and a check takes seconds instead of the 20–40 s of a cold `lake env lean`. The first check of a session still takes about 40 s. Test:
 ```bash
 claude -p "Use the lean-lsp tools to show the diagnostics of MathlibCheck.lean. Reply with the result only." --allowedTools "mcp__lean-lsp"
 ```
