@@ -216,8 +216,12 @@ cp ../paper-to-lean/scripts/*.py scripts/
 cp ../paper-to-lean/templates/source/*.md source/
 cp ../paper-to-lean/templates/anchors.toml .
 cp ../paper-to-lean/templates/CLAUDE.md .
+cp ../paper-to-lean/templates/mcp.json .mcp.json
+mkdir -p .claude && cp ../paper-to-lean/templates/claude/settings.json .claude/settings.json
 ls source scripts
 ```
+(`.mcp.json` and `.claude/settings.json` give Claude Code the warm Lean checker, lean-lsp-mcp, that runs through uv from Step 5: one Lean server keeps Mathlib loaded, so a check takes seconds instead of 20–40 s. Codex gets the same from its `config.toml` in Step 16.)
+
 ✅ `source/` has `patch_log.md decisions.md status.md milestone_TEMPLATE.md` and the ready-made `campaign_*.md` files (used by the relay); `scripts/` has `check_anchors.py texlabels.py patch_hunks.py`.
 
 ### Step 13. Install the skills into the project
@@ -364,11 +368,7 @@ codex
 ```
 ✅ The header shows the model from `.codex/config.toml`. No permission step: `.codex/rules/` already allows git, lake and the checker, and Codex never stops to ask.
 
-**Warm Lean checks (recommended).** With uv installed (Step 5), run in the project:
-```bash
-mkdir -p .claude && cp ../paper-to-lean/templates/mcp.json .mcp.json && cp ../paper-to-lean/templates/claude/settings.json .claude/settings.json
-```
-Restart the agent; in Claude Code, `/mcp` lists `lean-lsp` as connected. The agent then checks files through one Lean server that keeps Mathlib loaded: seconds per check instead of 20–40 s. (Codex: run `setup_relay.sh` once, GUIDE-2 Step 17, which adds the Codex entry.)
+**Check the warm Lean checker.** In Claude Code type `/mcp`: ✅ `lean-lsp` is listed as connected (Codex: `/mcp` lists it too). If it is missing, check `which uvx` in a terminal (Step 5) and restart the agent.
 
 **Use one agent at a time in a folder.** Never have Claude Code and Codex open in the same project at once.
 

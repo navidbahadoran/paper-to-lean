@@ -68,7 +68,7 @@ Roles, plans and permissions: [models-and-plans.md](docs/reference/models-and-pl
 
 ## Credits
 
-This workflow is built on **[LeanAutoformalizationSkills](https://github.com/scottnarmstrong/LeanAutoformalizationSkills)** by Scott Armstrong, a collection of agent skills (`lean-workflow`, `lean-orchestrator`, `lean-statement-audit`, `build-proof-dependency-graph`, `lean-search-discovery`, `lean-proof-patterns`, and others). Its documentation is under CC BY 4.0 and its code under Apache-2.0; see that repository's `LICENSE`, `LICENSES/` and `THIRD_PARTY_NOTICES.md`. This repository does **not** redistribute those skills. You install them from the original repository (see [docs/01-setup.md](docs/reference/models-and-plans.md)).
+This workflow is built on **[LeanAutoformalizationSkills](https://github.com/scottnarmstrong/LeanAutoformalizationSkills)** by Scott Armstrong, a collection of agent skills (`lean-workflow`, `lean-orchestrator`, `lean-statement-audit`, `build-proof-dependency-graph`, `lean-search-discovery`, `lean-proof-patterns`, and others). Its documentation is under CC BY 4.0 and its code under Apache-2.0; see that repository's `LICENSE`, `LICENSES/` and `THIRD_PARTY_NOTICES.md`. This repository does **not** redistribute those skills. You install them from the original repository (Step 7 or 8 of either guide).
 
 What this repository adds on top of the skills:
 

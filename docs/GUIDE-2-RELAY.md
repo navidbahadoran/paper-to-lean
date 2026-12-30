@@ -313,6 +313,34 @@ bash ../paper-to-lean/scripts/setup_relay.sh
 
 **Claude's command permissions.** In relay mode Claude Code runs with an allow list written in `scripts/relay.sh` (`CLAUDE_CMD`): file tools, `lake`, `git`, `python` and read-only shell commands. Nothing else runs, and nothing asks. To allow another command, add `"Bash(<command>:*)"` to that list.
 
+**Warm Lean checks.** With uv installed (Step 5), `setup_relay.sh` also adds `.mcp.json` and `.claude/settings.json` (Claude), an `[mcp_servers.lean-lsp]` entry (Codex) and `.agents/mcp_config.json` (Gemini), so the agents check files through lean-lsp-mcp: one Lean server keeps Mathlib loaded, and a check takes seconds instead of the 20–40 s of a cold `lake env lean`. The first check of a session still takes about 40 s. Test:
+```bash
+claude -p "Use the lean-lsp tools to show the diagnostics of MathlibCheck.lean. Reply with the result only." --allowedTools "mcp__lean-lsp"
+```
+(Create `MathlibCheck.lean` first with `printf 'import Mathlib\n' > MathlibCheck.lean`, and delete it afterwards.) ✅ "no diagnostics".
+
+### Optional: add Gemini as a third agent
+
+If you have Google AI Pro or Ultra, the relay can use Gemini as a third agent. On 18 June 2026 Google replaced Gemini CLI with the **Antigravity CLI** (`agy`) for these plans, so the relay uses `agy`.
+
+1. Install it from https://antigravity.google/docs/install?tab=cli (Windows needs version 1.4.4 or newer for the sandbox), then run `agy login`.
+2. In your project folder run `agy` once, trust the folder, and exit.
+3. Run `bash ../paper-to-lean/scripts/setup_relay.sh` again: it now checks `agy` and asks it for a one-word answer.
+
+That is all: `relay.sh` adds Gemini to the rotation whenever `agy` is on your PATH, and tells it to follow `AGENTS.md`, like Codex.
+
+Gemini runs as `agy --mode=auto -p <prompt>`: it may edit files in the project and runs commands inside its terminal sandbox. If the log shows `gemini: some commands were refused`, allow them once in `~/.gemini/antigravity-cli/settings.json` (the file may not exist yet; create it):
+
+```bash
+mkdir -p ~/.gemini/antigravity-cli
+cat > ~/.gemini/antigravity-cli/settings.json <<'EOF'
+{ "permissions": { "allow": ["command(lake)", "command(git)", "command(python)", "command(python3)"] } }
+EOF
+```
+If that file already exists, add the four entries to its `allow` list instead of overwriting it.
+
+The Antigravity quota on Google AI Pro is small, so expect Gemini to cover the gaps while the other two are limited rather than to do most of the work.
+
 ### Step 18. Save everything in Git
 
 ```bash
@@ -353,12 +381,6 @@ The first line of `source/relay.log` shows the models in use.
 bash scripts/go.sh claude          # or: codex, gemini
 ```
 When you exit, `bash scripts/relay.sh` continues from the commits.
-
-**Warm Lean checks.** With uv installed (Step 5), `setup_relay.sh` then adds `.mcp.json` and `.claude/settings.json` (Claude), an `[mcp_servers.lean-lsp]` entry (Codex) and `.agents/mcp_config.json` (Gemini), so the agents check files through lean-lsp-mcp: one Lean server keeps Mathlib loaded, and a check takes seconds instead of the 20–40 s of a cold `lake env lean`. The first check of a session still takes about 40 s. Test:
-```bash
-claude -p "Use the lean-lsp tools to show the diagnostics of MathlibCheck.lean. Reply with the result only." --allowedTools "mcp__lean-lsp"
-```
-(Create `MathlibCheck.lean` first with `printf 'import Mathlib\n' > MathlibCheck.lean`, and delete it afterwards.) ✅ "no diagnostics".
 
 **Limits, sessions and audits.** When every agent has hit its limit, the relay reads the reset time from the limit messages and sleeps until the earliest one (30 minutes if none is given). After its first run, Codex resumes its own session instead of starting fresh; turn this off with `CODEX_RESUME=0 bash scripts/relay.sh`, and run no other Codex session on the computer while the relay runs. Claude has statements it wrote audited by Codex (`scripts/audit.sh`, read-only), so author and auditor are different models.
 
@@ -450,48 +472,6 @@ The relay stops when `source/milestone_<thm>.md` appears. Then:
 
 ---
 
-### Optional: add Gemini as a third agent
-
-If you have Google AI Pro or Ultra, the relay can use Gemini as a third agent. On 18 June 2026 Google replaced Gemini CLI with the **Antigravity CLI** (`agy`) for these plans, so the relay uses `agy`.
-
-1. Install it from https://antigravity.google/docs/install?tab=cli (Windows needs version 1.4.4 or newer for the sandbox), then run `agy login`.
-2. In your project folder run `agy` once, trust the folder, and exit.
-3. Run `bash ../paper-to-lean/scripts/setup_relay.sh` again: it now checks `agy` and asks it for a one-word answer.
-
-That is all: `relay.sh` adds Gemini to the rotation whenever `agy` is on your PATH, and tells it to follow `AGENTS.md`, like Codex.
-
-Gemini runs as `agy --mode=auto -p <prompt>`: it may edit files in the project and runs commands inside its terminal sandbox. If the log shows `gemini: some commands were refused`, allow them once in `~/.gemini/antigravity-cli/settings.json` (the file may not exist yet; create it):
-
-```bash
-mkdir -p ~/.gemini/antigravity-cli
-cat > ~/.gemini/antigravity-cli/settings.json <<'EOF'
-{ "permissions": { "allow": ["command(lake)", "command(git)", "command(python)", "command(python3)"] } }
-EOF
-```
-If that file already exists, add the four entries to its `allow` list instead of overwriting it.
-
-The Antigravity quota on Google AI Pro is small, so expect Gemini to cover the gaps while the other two are limited rather than to do most of the work.
-
----
-
-### Start over on a final version of the paper
-
-When the paper has changed so much that you want a fresh verification, keep the same project folder and clean it; do not create a new project.
-
-```bash
-git tag pre-fresh-$(date +%F)                         # the old work stays in git history
-git rm -r -q PaperXProb PaperXModel PaperX PaperXAnchor
-for L in PaperXProb PaperXModel PaperX PaperXAnchor; do printf -- '-- root module\n' > $L.lean; done
-cp /path/to/final.tex source/paperx_frozen.tex && cp source/paperx_frozen.tex source/paperx_work.tex
-cp ../paper-to-lean/templates/anchors.toml .           # fill in its [meta] block again
-cp ../paper-to-lean/templates/source/{status,patch_log,decisions}.md source/
-git rm -q source/milestone_[!T]*.md                    # old milestone reports (keeps milestone_TEMPLATE.md)
-```
-
-Then in `CLAUDE.md` update the theorem list and add one line: *earlier work is in git history (tag `pre-fresh-…`); do not read, check out or copy it*. Commit, and start with `bash scripts/campaign.sh statements`. The root files stay empty on purpose: `import Mathlib` in them makes every build load all of Mathlib.
-
----
-
 ## Part D — Bring the fixes into your real paper (15 minutes per milestone)
 
 ### Step 26. Get the exact changes
@@ -526,6 +506,24 @@ bash scripts/relay.sh
 Repeat Parts C (from "Check a theorem's proof") and D for each theorem. After the last one, see [after-verification.md](reference/after-verification.md).
 
 **If you revise the paper** (new assumptions, restated theorems): put the new `.tex` in `source/` as `paperx_frozen_v2.tex`, fill in `source/campaign_rebase.md` (what changed), then `bash scripts/campaign.sh rebase` and `bash scripts/relay.sh`. The agent remaps the statements to your new labels, proves a bridge lemma from the new assumptions to the old ones, and restates the finished theorems as corollaries, without re-proving them.
+
+---
+
+### Start over on a final version of the paper
+
+When the paper has changed so much that you want a fresh verification, keep the same project folder and clean it; do not create a new project.
+
+```bash
+git tag pre-fresh-$(date +%F)                         # the old work stays in git history
+git rm -r -q PaperXProb PaperXModel PaperX PaperXAnchor
+for L in PaperXProb PaperXModel PaperX PaperXAnchor; do printf -- '-- root module\n' > $L.lean; done
+cp /path/to/final.tex source/paperx_frozen.tex && cp source/paperx_frozen.tex source/paperx_work.tex
+cp ../paper-to-lean/templates/anchors.toml .           # fill in its [meta] block again
+cp ../paper-to-lean/templates/source/{status,patch_log,decisions}.md source/
+git rm -q source/milestone_[!T]*.md                    # old milestone reports (keeps milestone_TEMPLATE.md)
+```
+
+Then in `CLAUDE.md` update the theorem list and add one line: *earlier work is in git history (tag `pre-fresh-…`); do not read, check out or copy it*. Commit, and start with `bash scripts/campaign.sh statements`. The root files stay empty on purpose: `import Mathlib` in them makes every build load all of Mathlib.
 
 ---
 
